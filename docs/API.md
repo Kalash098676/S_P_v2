@@ -26,10 +26,12 @@ Base path: `/api`. Bodies and answers are JSON unless noted. Times are ISO 8601.
 | Endpoint | Access | Description |
 | --- | --- | --- |
 | `GET /health` | Public | `{ status, db, uptime }` |
-| `GET /public/stats` | Public | Meals today, active rescues and totals |
+| `GET /public/stats` | Public | Meals today, active rescues, totals, `series` (meals per day, 30 days) and `change` (% against the same days last month) |
 | `GET /public/live-points` | Public | Rounded places of active donations for the landing page |
 | `GET /public/map` | Public | `{ donations, ngos, fridges }`. No donation ids, people or addresses |
-| `GET /public/leaderboard?role=donor\|ngo\|volunteer` | Public | Top 10 this month |
+| `GET /public/leaderboard?role&period&city` | Public | Top 20. `role`: `donor`, `ngo`, `volunteer`. `period`: `month`, `last`, `all`. Returns `rows` (`rank, name, city, meals, rescues, badges, change, isNew`), `topCities`, `cities`, `people`, `resetsAt`, `updatedAt` |
+| `GET /public/report?month=YYYY-MM` | Public | One month: `totals, change, daily, foodTypes, cities, highlights`, and the `months` that can be asked for. Only totals and city names |
+| `GET /impact/position?period&city` | Donor, NGO, volunteer | Your own rank, meals, and meals to the next rank |
 | `GET /public/certificates/:id` | Public | Checks a certificate such as `SP-0123456789AB` |
 
 ## Auth
@@ -55,7 +57,7 @@ Base path: `/api`. Bodies and answers are JSON unless noted. Times are ISO 8601.
 | `PATCH /users/me/availability` | Volunteer, verified | `isAvailable, vehicle` |
 | `PATCH /users/me/location` | User | `lng, lat` |
 | `GET /users/me/trust` | User | Score, the last 50 changes and the rules |
-| `GET /dashboard` | User | Totals, 14-day series, active rescues and role extras |
+| `GET /dashboard` | User | Totals, `change`, 30-day `series`, `recent` activity, active rescues and role extras |
 
 ## Uploads
 
@@ -153,7 +155,10 @@ All need the admin role. Every change is written to the audit log. Lists take `p
 
 | Endpoint | Body or description |
 | --- | --- |
-| `GET /admin/users?q&role&active`, `GET /admin/users/:id` | Search and details |
+| `GET /admin/users?q&role&active&verification` | Search, with `counts` of open work |
+| `GET /admin/users/:id` | Full profile and history. Opening it is written to the audit log |
+| `PATCH /admin/users/:id/role` | `role` (`donor, ngo, volunteer`), `reason`. Signs the person out and resets verification. Refused while a rescue is in progress |
+| `GET /admin/preview/:role` | Read-only dashboard of a role, with the numbers of all its members together |
 | `PATCH /admin/users/:id/status` | `isActive, reason` |
 | `GET /admin/verifications?status`, `GET /admin/verifications/:id` | Queue, and one case with document links valid for 10 minutes |
 | `POST /admin/verifications/:id/approve` | Also `/reject`, `/suspend` (both need `reason`) and `/reinstate` |

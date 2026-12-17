@@ -32,6 +32,9 @@
   --c-band-raised: #185036;
   --c-band-ink: #ecf3ee;
   --c-band-muted: #b9d3c4;
+  --c-chart-1: #12703f;
+  --c-chart-2: #d97706;
+  --c-chart-3: #2374b8;
   --shadow-tint: 20 60 38;
 }
 [data-theme='dark'] {
@@ -62,6 +65,9 @@
   --c-band-raised: #1e4638;
   --c-band-ink: #ecf3ee;
   --c-band-muted: #b3cabe;
+  --c-chart-1: #2fa86c;
+  --c-chart-2: #d97706;
+  --c-chart-3: #3987e5;
   --shadow-tint: 0 0 0;
 }
 @theme inline {
@@ -126,6 +132,7 @@
    Gradients look the same as blurred shapes and cost far less to paint. ---- */
 .aurora { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: -1; }
 .aurora-soft { mask-image: linear-gradient(transparent, black 25% 75%, transparent); }
+.aurora-fade { mask-image: linear-gradient(#000 55%, transparent); }
 .aurora i { position: absolute; opacity: 0.85; }
 .aurora i:nth-child(1) { width: 66rem; height: 52rem; top: -23rem; right: -18rem; background: radial-gradient(closest-side, var(--c-aurora-1) 25%, transparent); animation: drift 26s ease-in-out infinite alternate; }
 .aurora i:nth-child(2) { width: 48rem; height: 40rem; top: 6rem; right: 9rem; background: radial-gradient(closest-side, var(--c-aurora-2) 15%, transparent); opacity: 0.6; animation: drift 32s ease-in-out infinite alternate-reverse; }
@@ -182,7 +189,30 @@
 .route-live { stroke-dasharray: 14 10; animation: route 1.2s linear infinite; }
 @keyframes route { to { stroke-dashoffset: -24; } }
 
-/* Demo mode: room for the banner that is fixed to the top of every page. */
-.demo { --demo-h: 3.25rem; scroll-padding-top: var(--demo-h); }
-.demo body { padding-top: var(--demo-h); }
-@media (min-width: 40rem) { .demo { --demo-h: 2.25rem; } }
+/* ---- Cards that answer to the pointer. Only where there is one. ---- */
+.lift { transition: translate 200ms ease, box-shadow 200ms ease; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) { .lift:hover { translate: 0 -3px; box-shadow: var(--shadow-float); } }
+
+/* ---- Printing, also used by "Download PDF": only the page itself, in light colours ---- */
+@media print {
+  @page { size: A4; margin: 12mm; }
+  :root, [data-theme='dark'] {
+    color-scheme: light;
+    --c-bg: #fff; --c-surface: #fff; --c-raised: #f1f3ea; --c-ink: #14211a; --c-muted: #55645b; --c-line: #dfe5da; --c-primary: #12703f; --c-soft: #e3f1e7;
+    --c-accent: #f5a623; --c-accent-ink: #8a4b00; --c-accent-soft: #fdf0d6; --c-danger: #c2341d; --c-chart-1: #12703f; --c-chart-2: #d97706; --c-chart-3: #2374b8;
+  }
+  * { print-color-adjust: exact; -webkit-print-color-adjust: exact; box-shadow: none !important; }
+  html, body { background: #fff !important; }
+  body { font-size: 11pt; }
+  main { zoom: 0.86; }
+  header.sticky, footer, .no-print, [data-sonner-toaster], .chart-tip { display: none !important; }
+  .container-page { max-width: none; padding: 0; }
+  .container-page.grid { gap: 12px; margin-top: 12px; }
+  .chart-card, .print-keep, .lift { break-inside: avoid; padding: 12px; }
+  .lift .text-3xl, .lift .sm\:text-3xl { font-size: 1.15rem; }
+  .print-keep, .lift { opacity: 1 !important; transform: none !important; }
+  /* Charts were drawn for the screen, so scale them to the paper. */
+  .recharts-responsive-container > div, .recharts-wrapper, .recharts-surface { width: 100% !important; height: 100% !important; }
+  .chart-card .h-60, .chart-card .size-48 { height: 10.5rem; }
+  .chart-card .size-48 { width: 10.5rem; }
+}

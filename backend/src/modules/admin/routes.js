@@ -1,8 +1,9 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { sameWorld } from '../../config/demo.js';
-import { AuditLog, Complaint, Donation, Offer, User, Verification } from '../../models/index.js';
-import { ROLES } from '../../models/User.js';
+import { AuditLog, Complaint, Donation, Offer, TrustEvent, User, UserBadge, Verification } from '../../models/index.js';
+import { ACTIVE } from '../../models/Donation.js';
+import { DONOR_TYPES, ROLES } from '../../models/User.js';
 import { authenticate, requireRole } from '../../middleware/auth.js';
 import { idParam, objectId, validate } from '../../middleware/validate.js';
 import { disconnectUser } from '../../realtime/io.js';
@@ -12,7 +13,9 @@ import { conflict, forbidden, notFound } from '../../utils/errors.js';
 import { toCsv } from '../../utils/csv.js';
 import { istDay } from '../../utils/time.js';
 import { assignVolunteer, offerToNextVolunteer, unassign } from '../matching/service.js';
+import { rolePreview } from '../dashboard/routes.js';
 import { adminFridgesRouter } from '../fridges/routes.js';
+import { totalsFor } from '../impact/service.js';
 import { notify } from '../notifications/service.js';
 import { addTrust } from '../trust/service.js';
 import { text } from '../users/schema.js';
@@ -35,21 +38,35 @@ adminRouter.use('/fridges', adminFridgesRouter);
 
 // ---- Users
 const userView = (u) => ({ ...display(u), contact: u.name, phone: u.phone, city: u.city, trustScore: u.trustScore, verificationStatus: u.verificationStatus, emailVerified: u.emailVerified, isActive: u.isActive, createdAt: u.createdAt, busy: Boolean(u.volunteer?.activeTask) });
-adminRouter.get('/users', validate({ query: z.object({ ...paging, q: z.string().trim().max(80).optional(), role: z.enum(ROLES).optional(), active: z.enum(['true', 'false']).optional() }) }), async (req, res) => {
-  const { q, role, active, ...p } = req.valid.query;
+adminRouter.get('/users', validate({ query: z.object({ ...paging, q: z.string().trim().max(80).optional(), role: z.enum(ROLES).optional(), active: z.enum(['true', 'false']).optional(), verification: z.enum(['none', 'pending', 'approved', 'rejected', 'suspended']).optional() }) }), async (req, res) => {
+  const { q, role, active, verification, ...p } = req.valid.query;
   const re = q && new RegExp(escapeRe(q), 'i');
-  const r = await page(User, { ...(role && { role }), ...(active && { isActive: active === 'true' }), ...(re && { $or: [{ name: re }, { email: re }, { 'ngo.orgName': re }, { city: re }] }) }, p);
-  res.json({ ...r, items: r.items.map(userView) });
+  const r = await page(User, { ...(role && { role }), ...(active && { isActive: active === 'true' }), ...(verification && { verificationStatus: verification }), ...(re && { $or: [{ name: re }, { email: re }, { 'ngo.orgName': re }, { city: re }] }) }, p);
+  const counts = await User.aggregate([{ $group: { _id: '$role', count: { $sum: 1 } } }]);
+  res.json({ ...r, items: r.items.map(userView), counts: Object.fromEntries(counts.map((c) => [c._id, c.count])) });
 });
 adminRouter.get('/users/:id', validate({ params: idParam }), async (req, res) => {
   const u = await User.findById(req.valid.params.id).lean();
   if (!u) throw notFound('User');
-  const [verification, donations, complaints] = await Promise.all([
+  const mine = { $or: ['donor', 'ngo', 'volunteer'].map((r) => ({ [r]: u._id })) }; // also from before a role change
+  const [verification, donations, complaints, totals, badges, rescues, reports, trust, log] = await Promise.all([
     Verification.findOne({ user: u._id }).select('_id').lean(),
-    u.role === 'admin' ? 0 : Donation.countDocuments({ [u.role]: u._id }),
-    Complaint.countDocuments({ against: u._id }),
+    Donation.countDocuments(mine), Complaint.countDocuments({ against: u._id }), totalsFor(mine), UserBadge.countDocuments({ user: u._id }),
+    Donation.find(mine).sort('-createdAt').limit(8).select('title status servings city createdAt').lean(),
+    Complaint.find({ $or: [{ against: u._id }, { raisedBy: u._id }] }).sort('-createdAt').limit(5).select('category status against createdAt').lean(),
+    TrustEvent.find({ user: u._id }).sort('-createdAt').limit(5).select('reason delta scoreAfter createdAt').lean(),
+    AuditLog.find({ targetType: 'User', targetId: u._id, action: { $ne: 'user.view' } }).sort('-createdAt').limit(8).populate('admin', 'name').lean(),
   ]);
-  res.json({ user: { ...userView(u), donations, complaints, verificationId: verification && String(verification._id) } });
+  await audit(req, 'user.view', { type: 'User', id: u._id });
+  res.set('Cache-Control', 'no-store');
+  res.json({
+    user: { ...userView(u), donations, complaints, verificationId: verification && String(verification._id), donorType: u.donorType, capacity: u.role === 'ngo' ? u.ngo?.dailyCapacity : undefined, vehicle: u.role === 'volunteer' ? u.volunteer?.vehicle : undefined },
+    totals, badges,
+    rescues: rescues.map((d) => ({ id: String(d._id), title: d.title, status: d.status, servings: d.servings, city: d.city, at: d.createdAt })),
+    reports: reports.map((c) => ({ id: String(c._id), category: c.category, status: c.status, against: String(c.against) === String(u._id), at: c.createdAt })),
+    trust: trust.map((e) => ({ reason: e.reason, delta: e.delta, scoreAfter: e.scoreAfter, at: e.createdAt })),
+    log: log.map((a) => ({ action: a.action, admin: a.admin?.name, reason: a.after?.reason, at: a.createdAt })),
+  });
 });
 adminRouter.patch('/users/:id/status', validate({ params: idParam, body: z.object({ isActive: z.boolean(), reason: text(3, 300, 'Give a reason') }) }), async (req, res) => {
   const { isActive, reason } = req.valid.body;
@@ -61,6 +78,40 @@ adminRouter.patch('/users/:id/status', validate({ params: idParam, body: z.objec
   if (!isActive) { disconnectUser(u._id); await withdrawFromWork(u._id, req.user._id); }
   await audit(req, isActive ? 'user.activate' : 'user.deactivate', { type: 'User', id: u._id, before: { isActive: u.isActive }, after: { isActive, reason } });
   res.json({ user: userView(await User.findById(u._id).lean()) });
+});
+
+const roleBody = z.object({ role: z.enum(ROLES.filter((r) => r !== 'admin')), reason: text(3, 300, 'Give a reason') });
+/** Moves someone to another role. Work in progress must end first, and NGOs and volunteers are checked again. */
+adminRouter.patch('/users/:id/role', validate({ params: idParam, body: roleBody }), async (req, res) => {
+  const { role, reason } = req.valid.body;
+  const u = await User.findById(req.valid.params.id);
+  if (!u) throw notFound('User');
+  if (u.role === 'admin') throw forbidden('Admin accounts are managed from the command line');
+  if (u.role === role) throw conflict('Nothing to change', 'NO_CHANGE');
+  if (u.verificationStatus === 'suspended') throw conflict('Reinstate this account before changing its role', 'VERIFICATION_SUSPENDED');
+  if (u.volunteer?.activeTask || await Donation.exists({ [u.role]: u._id, status: { $in: ACTIVE } })) throw conflict('This person has a rescue in progress', 'ROLE_BUSY');
+  const before = { role: u.role, verificationStatus: u.verificationStatus };
+  await withdrawFromWork(u._id, req.user._id);
+  const note = 'The role of this account changed, so new documents are needed';
+  const old = await Verification.findOneAndUpdate({ user: u._id }, { $set: { status: 'rejected', rejectionCount: 0, reason: note, canResubmitAt: new Date() }, $push: { history: { status: 'rejected', reason: note, by: req.user._id } } });
+  const verificationStatus = role !== 'donor' && old ? 'rejected' : 'none';
+  // Names are public by role: an organisation name must not stay on a private person, or the other way round.
+  await User.updateOne({ _id: u._id }, {
+    $set: { role, verificationStatus, 'volunteer.isAvailable': false, ...(role === 'donor' && { donorType: DONOR_TYPES[0] }), ...(role === 'ngo' && { 'ngo.orgName': u.name }) },
+    $unset: { ...(role !== 'donor' && { donorType: 1 }), ...(role !== 'ngo' && { 'ngo.orgName': 1 }) },
+    $inc: { tokenVersion: 1 },
+  });
+  disconnectUser(u._id);
+  await audit(req, 'user.role', { type: 'User', id: u._id, before, after: { role, verificationStatus, reason } });
+  res.json({ user: userView(await User.findById(u._id).lean()) });
+});
+
+/** Shows what a role sees, without signing in as anyone. */
+adminRouter.get('/preview/:role', validate({ params: z.object({ role: z.enum(['donor', 'ngo', 'volunteer']) }) }), async (req, res) => {
+  const { role } = req.valid.params;
+  const preview = await rolePreview(role);
+  await audit(req, 'preview.view', { type: 'Role', after: { role } });
+  res.json({ preview });
 });
 
 // ---- Verification

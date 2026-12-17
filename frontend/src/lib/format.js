@@ -8,6 +8,20 @@ export function formatWhen(date, lang = 'en') {
 }
 export const formatDate = (date, lang = 'en') => new Date(date).toLocaleDateString(loc(lang), { day: 'numeric', month: 'short', year: 'numeric' });
 
+/** "2026-12" becomes "December 2026". */
+export const formatMonth = (key, lang = 'en') => new Date(`${key}-15T12:00:00`).toLocaleDateString(loc(lang), { month: 'long', year: 'numeric' });
+/** 20 becomes "8 pm to 9 pm". */
+export function formatHour(hour, lang = 'en') {
+  const at = (h) => new Date(2026, 0, 1, h % 24).toLocaleTimeString(loc(lang), { hour: 'numeric' });
+  return `${at(hour)} – ${at(hour + 1)}`;
+}
+/** Days and hours until a date, or hours and minutes on the last day. */
+export function timeLeft(to, now = Date.now()) {
+  const m = Math.max(0, Math.floor((new Date(to) - now) / 60_000));
+  const [d, h] = [Math.floor(m / 1440), Math.floor((m % 1440) / 60)];
+  return { d, h, m: m % 60, key: d ? 'resetsDays' : 'resetsHours' };
+}
+
 /** 7,500,000 ms becomes "2h 5m"; under two minutes it shows seconds. */
 export function formatLeft(ms, lang = 'en') {
   const u = lang === 'hi' ? { d: ' दिन', h: ' घं', m: ' मि', s: ' से' } : { d: 'd', h: 'h', m: 'm', s: 's' };

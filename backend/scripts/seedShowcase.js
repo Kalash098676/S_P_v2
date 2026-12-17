@@ -63,20 +63,19 @@ function buildPeople(now, loginHash, otherHash) {
     return u;
   };
   const numbered = (role, i) => (i ? `${role}${i + 1}` : role); // the first of each role is a login
-  const admin = add('admin', 'Delhi', 'Demo Admin', 'admin');
   const donors = DONORS.map(([city, name, donorType], i) => add('donor', city, name, numbered('donor', i), { donorType }));
   const ngos = NGOS.map(([city, orgName], i) => add('ngo', city, 'Demo Coordinator', numbered('ngo', i), {
     ngo: { orgName, registrationNo: `DEMO-${String(i + 1).padStart(3, '0')}`, dailyCapacity: pick([250, 300, 350]), acceptsNonVeg: true, serviceRadiusKm: 15 },
   }));
   const volunteers = Object.entries(VOLUNTEERS).flatMap(([city, names]) => names.map((n) => [city, n]))
     .map(([city, n], i) => add('volunteer', city, `${n} Demo`, numbered('volunteer', i), { volunteer: { vehicle: pick(['motorbike', 'motorbike', 'car', 'van']), isAvailable: true, activeTask: null } }));
-  return { users, admin, donors, ngos, volunteers };
+  return { users, donors, ngos, volunteers };
 }
 
 /** Works out every record in memory first, so nothing is written if this fails. */
 export function buildShowcase({ now, settings, loginHash, otherHash }) {
   state = 11;
-  const { users, admin, donors, ngos, volunteers } = buildPeople(now, loginHash, otherHash);
+  const { users, donors, ngos, volunteers } = buildPeople(now, loginHash, otherHash);
   const out = { donations: [], offers: [], tasks: [], custody: [], impacts: [], ratings: [], badges: [], trust: [] };
   const trustLog = [];
   const busy = new Map(); // volunteer -> [[from, to]]
@@ -221,7 +220,7 @@ export function buildShowcase({ now, settings, loginHash, otherHash }) {
 
   const verifications = [...ngos, ...volunteers].map((u) => {
     const approved = new Date(u.createdAt.getTime() + DAY);
-    return { demo: true, user: u._id, documents: [], status: 'approved', submittedAt: u.createdAt, history: [{ status: 'pending', at: u.createdAt }, { status: 'approved', by: admin._id, at: approved }], createdAt: u.createdAt, updatedAt: approved };
+    return { demo: true, user: u._id, documents: [], status: 'approved', submittedAt: u.createdAt, history: [{ status: 'pending', at: u.createdAt }, { status: 'approved', at: approved }], createdAt: u.createdAt, updatedAt: approved };
   });
   const fridges = Object.entries(CITIES).map(([city, c]) => ({
     demo: true, name: `${city} community fridge (Demo)`, address: `Demo location, ${city}`, location: near(c), status: pick(['stocked', 'low', 'empty']), createdAt: new Date(now.getTime() - 90 * DAY), updatedAt: now,
@@ -260,7 +259,7 @@ async function main() {
   const password = await seedShowcase({ reset });
   console.log(password ? '\nAdded:' : '\nDemo data is already there, so nothing was added. To replace it, run: npm run reset:showcase\n');
   printCounts(await countDemo());
-  if (password) console.log(`\nDemo logins (the password is shown only now, so save it):\n${['admin', 'donor', 'ngo', 'volunteer'].map((r) => `  ${r}@${DEMO_DOMAIN}`).join('\n')}\n  Password: ${password}\n`);
+  if (password) console.log(`\nDemo logins (the password is shown only now, so save it):\n${['donor', 'ngo', 'volunteer'].map((r) => `  ${r}@${DEMO_DOMAIN}`).join('\n')}\n  Password: ${password}\n`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

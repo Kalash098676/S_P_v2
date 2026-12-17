@@ -90,7 +90,8 @@ test('showcase records agree with each other and with the public pages', async (
   assert.deepEqual([s.activeRescues, s.ngos, s.volunteers], [6, 8, 15]);
   // On the 1st of a month the board has only just started again.
   if (!istDay().endsWith('-01')) for (const role of ['donor', 'ngo', 'volunteer']) assert.ok((await api().get(`/api/public/leaderboard?role=${role}`)).body.rows.length >= 3);
-  for (const role of ['admin', 'donor', 'ngo', 'volunteer']) {
+  assert.equal(await User.countDocuments({ role: 'admin' }), 0, 'the showcase never adds an admin');
+  for (const role of ['donor', 'ngo', 'volunteer']) {
     const r = await api().post('/api/auth/login').send({ email: `${role}@${DEMO_DOMAIN}`, password }).expect(200);
     await api().get('/api/dashboard').set('Authorization', `Bearer ${r.body.token}`).expect(200);
   }

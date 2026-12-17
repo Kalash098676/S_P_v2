@@ -39,14 +39,14 @@ export function AppLayout() {
   const signOut = <Button variant="ghost" className="justify-start text-muted" onClick={() => logout().catch(toastError)}><LogOut />{t('common.logout')}</Button>;
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[16.5rem_1fr]">
-      <a href="#main" className="sr-only z-50 rounded-control bg-primary px-4 py-2 text-on-primary focus:not-sr-only focus:fixed focus:top-[calc(var(--demo-h,0px)+0.75rem)] focus:left-3">{t('common.skip')}</a>
-      <aside className="sticky top-(--demo-h,0px) hidden h-[calc(100dvh-var(--demo-h,0px))] flex-col border-r border-line bg-surface p-4 lg:flex">
+      <a href="#main" className="sr-only z-50 rounded-control bg-primary px-4 py-2 text-on-primary focus:not-sr-only focus:fixed focus:top-3 focus:left-3">{t('common.skip')}</a>
+      <aside className="sticky top-0 hidden h-dvh flex-col border-r border-line bg-surface p-4 lg:flex">
         <div className="px-2 py-3"><Logo to="/app" /></div>
         <nav aria-label={t('nav.main')} className="no-scrollbar mt-4 flex-1 overflow-y-auto"><NavList items={items} /></nav>
         {signOut}
       </aside>
       <div className="min-w-0">
-        <header className="sticky top-(--demo-h,0px) z-30 flex h-16 items-center gap-1 border-b border-line bg-bg/90 px-4 backdrop-blur-md sm:px-6">
+        <header className="sticky top-0 z-30 flex h-16 items-center gap-1 border-b border-line bg-bg/90 px-4 backdrop-blur-md sm:px-6">
           <div className="lg:hidden"><Logo to="/app" /></div>
           <div className="ml-auto flex items-center"><Toggles /><NotificationBell /></div>
           <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setOpen(true)} aria-label={t('common.menu')}><Menu /></Button>

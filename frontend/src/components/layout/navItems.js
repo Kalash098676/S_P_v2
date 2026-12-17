@@ -1,4 +1,4 @@
-import { Bell, Bike, CalendarDays, ChartColumn, FileClock, Flag, Grid2x2, HandPlatter, HeartHandshake, History, House, Inbox, Leaf, Package, Refrigerator, Settings, ShieldCheck, SlidersHorizontal, Users } from 'lucide-react';
+import { Bell, Bike, CalendarDays, ChartColumn, Eye, FileClock, Flag, Grid2x2, HandPlatter, HeartHandshake, History, House, Inbox, Leaf, Package, Refrigerator, Settings, ShieldCheck, SlidersHorizontal, Users } from 'lucide-react';
 
 const home = { to: '/app', key: 'app.nav.home', icon: House, end: true };
 const offers = { to: '/app/offers', key: 'app.nav.offers', icon: Inbox };
@@ -19,5 +19,5 @@ export const NAV = {
   donor: [home, { to: '/app/donate', key: 'app.nav.donate', icon: HandPlatter }, { to: '/app/donations', key: 'app.nav.donations', icon: Package }, impact, { to: '/app/events', key: 'app.nav.events', icon: CalendarDays }, fridges, trust, ...member],
   ngo: [home, offers, { to: '/app/donations', key: 'app.nav.deliveries', icon: Package }, impact, heatmap, fridges, trust, verification, ...member],
   volunteer: [home, offers, { to: '/app/task', key: 'app.nav.task', icon: Bike }, impact, { to: '/app/history', key: 'app.nav.history', icon: History }, fridges, trust, verification, ...member],
-  admin: [home, admin('verifications', ShieldCheck), { to: '/app/donations', key: 'admin.nav.donations', icon: Package }, admin('complaints', Flag), admin('users', Users), heatmap, fridges, admin('reports', ChartColumn), admin('audit', FileClock), admin('platform', SlidersHorizontal), ...common],
+  admin: [home, admin('users', Users), admin('verifications', ShieldCheck), { to: '/app/donations', key: 'admin.nav.donations', icon: Package }, admin('complaints', Flag), admin('preview', Eye), heatmap, fridges, admin('reports', ChartColumn), admin('audit', FileClock), admin('platform', SlidersHorizontal), ...common],
 };

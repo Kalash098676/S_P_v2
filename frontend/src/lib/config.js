@@ -12,7 +12,7 @@ const { VITE_API_BASE_URL, VITE_SOCKET_URL, PROD } = import.meta.env;
 export const API_URL = resolveUrl(VITE_API_BASE_URL, PROD).replace(/\/api$/, '');
 export const SOCKET_URL = resolveUrl(VITE_SOCKET_URL || VITE_API_BASE_URL, PROD).replace(/\/api$/, '');
 
-/** Set while demo data is in the database: shows the banner and badges. See docs/DEPLOYMENT.md. */
+/** Set while demo data is in the database: adds a short note to the footer and the public numbers. See docs/DEPLOYMENT.md. */
 export const DEMO_MODE = import.meta.env.VITE_DEMO_MODE === 'true';
 /** Shown in the footer. Without VITE_CONTACT_EMAIL there is no contact link. */
 export const CONTACT_EMAIL = import.meta.env.VITE_CONTACT_EMAIL?.trim() || '';

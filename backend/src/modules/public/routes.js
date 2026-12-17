@@ -5,30 +5,17 @@ import { Donation, Fridge, ImpactRecord, User } from '../../models/index.js';
 import { ACTIVE, BEFORE_PICKUP } from '../../models/Donation.js';
 import { validate } from '../../middleware/validate.js';
 import { notFound } from '../../utils/errors.js';
-import { istDay, istDayStart, istMonthStart } from '../../utils/time.js';
+import { BOARD_ROLES, leaderboard, monthKey, monthReport, publicName, publicStats } from '../impact/board.js';
+import { boardFilter } from '../impact/schema.js';
 import { getSettings } from '../admin/settings.js';
 import { roundCoords } from '../../utils/geo.js';
 
 export const publicRouter = Router();
 
-const sum = async (match) => {
-  const [r] = await ImpactRecord.aggregate([
-    { $match: { ...match, ...countable() } },
-    { $group: { _id: null, meals: { $sum: '$meals' }, kg: { $sum: '$kg' }, co2eKg: { $sum: '$co2eKg' } } },
-  ]);
-  return { meals: r?.meals ?? 0, kg: r?.kg ?? 0, co2eKg: r?.co2eKg ?? 0 };
-};
-
 publicRouter.get('/stats', async (_req, res) => {
-  const [today, total, activeRescues, ngos, volunteers] = await Promise.all([
-    sum({ createdAt: { $gte: istDayStart() } }),
-    sum({}),
-    Donation.countDocuments({ status: { $in: ACTIVE }, ...countable() }),
-    User.countDocuments({ role: 'ngo', verificationStatus: 'approved', isActive: true, ...countable() }),
-    User.countDocuments({ role: 'volunteer', verificationStatus: 'approved', isActive: true, ...countable() }),
-  ]);
+  const stats = await publicStats();
   res.set('Cache-Control', 'public, max-age=30');
-  res.json({ today, total, activeRescues, ngos, volunteers });
+  res.json(stats);
 });
 
 /** Points for the 3D globe: rounded coordinates and status only. */
@@ -42,15 +29,6 @@ publicRouter.get('/live-points', async (_req, res) => {
     }),
   });
 });
-
-/** Organisations are shown by name; private people as "Asha R.". */
-const publicName = (u) => {
-  if (!u) return null;
-  if (u.ngo?.orgName) return u.ngo.orgName;
-  if (u.donorType && u.donorType !== 'individual') return u.name;
-  const [first, ...rest] = u.name.trim().split(/\s+/);
-  return rest.length ? `${first} ${[...rest.at(-1)][0]}.` : first;
-};
 
 /** Live Rescue Map. Rounded places, no ids, names of people or addresses. */
 publicRouter.get('/map', async (_req, res) => {
@@ -70,19 +48,18 @@ publicRouter.get('/map', async (_req, res) => {
   });
 });
 
-publicRouter.get('/leaderboard', validate({ query: z.object({ role: z.enum(['donor', 'ngo', 'volunteer']).default('donor') }) }), async (req, res) => {
-  const { role } = req.valid.query;
-  const rows = await ImpactRecord.aggregate([
-    { $match: { createdAt: { $gte: istMonthStart() }, [role]: { $ne: null }, ...countable() } },
-    { $group: { _id: `$${role}`, meals: { $sum: '$meals' }, rescues: { $sum: 1 } } },
-    { $sort: { meals: -1, _id: 1 } },
-    { $limit: 10 },
-    { $lookup: { from: User.collection.name, localField: '_id', foreignField: '_id', as: 'user' } },
-    { $unwind: '$user' },
-    { $match: { 'user.isActive': true } },
-  ]);
+publicRouter.get('/leaderboard', validate({ query: z.object({ role: z.enum(BOARD_ROLES).default('donor'), ...boardFilter }) }), async (req, res) => {
+  const board = await leaderboard(req.valid.query);
   res.set('Cache-Control', 'public, max-age=60');
-  res.json({ role, month: istDay().slice(0, 7), rows: rows.map((r) => ({ name: publicName(r.user), city: r.user.city, meals: r.meals, rescues: r.rescues })) });
+  res.json(board);
+});
+
+const month = z.string().regex(/^20\d{2}-(0[1-9]|1[0-2])$/, 'Use a month like 2026-12');
+/** Monthly impact report: totals per day, food type and city, and no names. */
+publicRouter.get('/report', validate({ query: z.object({ month: month.refine((m) => m <= monthKey(), 'This month has not started yet').optional() }) }), async (req, res) => {
+  const report = await monthReport(req.valid.query.month ?? monthKey());
+  res.set('Cache-Control', 'public, max-age=60');
+  res.json(report);
 });
 
 /** Anyone holding a certificate can check it here. */

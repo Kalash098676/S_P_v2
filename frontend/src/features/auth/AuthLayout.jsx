@@ -15,7 +15,7 @@ export function AuthLayout() {
         <header className="flex items-center justify-between"><Logo /><div className="flex"><Toggles /></div></header>
         <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-10"><PageTransition key={pathname}><Outlet /></PageTransition></main>
       </div>
-      <aside className="sticky top-(--demo-h,0px) hidden h-[calc(100dvh-var(--demo-h,0px))] overflow-hidden lg:block">
+      <aside className="sticky top-0 hidden h-dvh overflow-hidden lg:block">
         <RescueScene still />
         <p className="relative max-w-md p-14 pt-20 font-display text-4xl leading-tight font-bold text-[#ecf3ee]">{t('auth.aside')}</p>
       </aside>

@@ -145,7 +145,7 @@ test('CSV export is downloadable and safe from formula injection', async () => {
 test('dashboards answer for every role', async () => {
   for (const role of ['donor', 'ngo', 'volunteer', 'admin']) {
     const { body } = await (await makeUser(role)).get('/dashboard').expect(200);
-    assert.equal(body.series.length, 14);
+    assert.equal(body.series.length, 30);
     assert.equal(Boolean(body.admin), role === 'admin');
   }
 });

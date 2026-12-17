@@ -29,6 +29,7 @@ const Users = lazy(() => import('@/pages/admin/Users.jsx'));
 const AdminComplaints = lazy(() => import('@/pages/admin/AdminComplaints.jsx'));
 const Platform = lazy(() => import('@/pages/admin/Platform.jsx'));
 const Audit = lazy(() => import('@/pages/admin/Audit.jsx'));
+const Preview = lazy(() => import('@/pages/admin/Preview.jsx'));
 const Reports = lazy(() => import('@/pages/admin/Reports.jsx'));
 const Impact = lazy(() => import('@/pages/shared/Impact.jsx'));
 const Trust = lazy(() => import('@/pages/shared/Trust.jsx'));
@@ -37,6 +38,7 @@ const Heatmap = lazy(() => import('@/pages/shared/Heatmap.jsx'));
 const Events = lazy(() => import('@/pages/donor/Events.jsx'));
 const LiveMap = lazy(() => import('@/pages/public/LiveMap.jsx'));
 const Leaderboard = lazy(() => import('@/pages/public/Leaderboard.jsx'));
+const ImpactReport = lazy(() => import('@/pages/public/ImpactReport.jsx'));
 const CertificateCheck = lazy(() => import('@/pages/public/CertificateCheck.jsx'));
 const HowItWorks = lazy(() => import('@/pages/public/HowItWorks.jsx'));
 const FoodSafety = lazy(() => import('@/pages/public/FoodSafety.jsx'));
@@ -103,6 +105,7 @@ export default function App() {
                   <Route path="platform" element={<Platform />} />
                   <Route path="audit" element={<Audit />} />
                   <Route path="reports" element={<Reports />} />
+                  <Route path="preview" element={<Preview />} />
                 </Route>
                 <Route path="*" element={<NotFound />} />
               </Route>
@@ -116,6 +119,7 @@ export default function App() {
             <Route path="/terms" element={<Legal page="terms" />} />
             <Route path="/map" element={<LiveMap />} />
             <Route path="/leaderboard" element={<Leaderboard />} />
+            <Route path="/impact-report" element={<ImpactReport />} />
             <Route path="/certificate/:id?" element={<CertificateCheck />} />
             <Route path="*" element={<NotFound />} />
           </Route>

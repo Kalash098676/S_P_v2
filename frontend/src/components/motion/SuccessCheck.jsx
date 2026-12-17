@@ -10,7 +10,7 @@ export function SuccessCheck({ className = 'size-24' }) {
   );
 }
 
-export async function celebrate() {
+export async function celebrate(origin = { y: 0.65 }) {
   const { default: confetti } = await import('canvas-confetti');
-  confetti({ particleCount: 120, spread: 80, origin: { y: 0.65 }, colors: ['#12703F', '#4CC98A', '#F5A623', '#FFE2A8'], disableForReducedMotion: true });
+  confetti({ particleCount: 120, spread: 80, origin, colors: ['#12703F', '#4CC98A', '#F5A623', '#FFE2A8'], disableForReducedMotion: true });
 }

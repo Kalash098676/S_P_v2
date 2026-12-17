@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button.jsx';
 import { Reveal, TiltCard } from '@/components/motion/index.jsx';
 import { cn } from '@/lib/utils.js';
+import { ImpactMonth } from '@/features/report/ImpactMonth.jsx';
 import { MapPreview } from './MapPreview.jsx';
 import { StoriesCarousel } from './StoriesCarousel.jsx';
 import { StoryScroll } from './StoryScroll.jsx';
@@ -82,6 +83,7 @@ export default function Below({ points }) {
   const { t } = useTranslation();
   return (
     <>
+      <ImpactMonth />
       <StoryScroll />
       <Voice />
       <Roles />

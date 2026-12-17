@@ -25,7 +25,7 @@ export function DonationCard({ d }) {
   const who = d.ngo ?? d.fridge;
   return (
     <motion.li variants={staggerItem}>
-      <Link to={`/app/donations/${d.id}`} state={{ card: d }} className="group flex gap-4 rounded-card border border-line bg-surface p-3.5 shadow-card transition-transform duration-200 hover:-translate-y-0.5">
+      <Link to={`/app/donations/${d.id}`} state={{ card: d }} className="group flex gap-4 rounded-card border border-line bg-surface p-3.5 shadow-card lift">
         <DonationPhoto d={d} className="size-24 shrink-0 overflow-hidden rounded-control" width={240} />
         <div className="min-w-0 flex-1 py-0.5">
           <div className="flex flex-wrap items-center gap-2"><StatusBadge status={d.status} /></div>

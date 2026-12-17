@@ -1,15 +1,19 @@
+import { Suspense } from 'react';
 import { Link } from 'react-router';
-import { Bike, CalendarClock, CircleCheck, HeartHandshake, ShieldCheck, UtensilsCrossed } from 'lucide-react';
+import { Bike, CalendarClock, CircleCheck, HeartHandshake, Leaf, Route, Scale, ShieldCheck, UtensilsCrossed } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button.jsx';
-import { DemoBadge } from '@/components/layout/DemoBanner.jsx';
+import { MealsArea } from '@/components/charts/ChartCard.jsx';
+import { Trend } from '@/components/charts/Trend.jsx';
+import { DemoTip } from '@/components/layout/DemoNote.jsx';
 import { Skeleton } from '@/components/ui/card.jsx';
-import { NumberTicker } from '@/components/motion/index.jsx';
+import { NumberTicker, Reveal } from '@/components/motion/index.jsx';
+import { BADGES, Medal } from '@/features/impact/Medal.jsx';
 import { useSlow } from '@/hooks/useSlow.js';
 import { api } from '@/lib/api.js';
 import { publicQuery, publicRequest } from '@/lib/publicQuery.js';
-import { cn } from '@/lib/utils.js';
+import { cn, formatNumber } from '@/lib/utils.js';
 
 /** view: 'loading' for up to 4 seconds, then 'numbers', or 'first' when there is nothing to count or no answer. */
 export function useBoardStats() {
@@ -50,29 +54,41 @@ function FirstMonth({ unreachable, onRetry }) {
   );
 }
 
+const STATS = [['meals', UtensilsCrossed, (s) => s.total.meals], ['kg', Scale, (s) => s.total.kg, 'kg'], ['co2', Leaf, (s) => s.total.co2eKg, 'co2eKg'], ['active', Route, (s) => s.activeRescues, 'activeRescues'], ['ngos', HeartHandshake, (s) => s.ngos], ['volunteers', Bike, (s) => s.volunteers]];
+
 /** Real totals for everyone, or an invitation while there are none. Never shows a zero. */
 export function BoardStats({ stats: { data: s, view, unreachable }, onRetry }) {
   const { t } = useTranslation();
-  const items = [['meals', s?.total.meals], ['kg', s?.total.kg], ['co2', s?.total.co2eKg], ['active', s?.activeRescues], ['ngos', s?.ngos], ['volunteers', s?.volunteers]]
-    .filter(([, v]) => !s || Math.round(v) > 0);
+  const items = STATS.filter(([, , get]) => !s || Math.round(get(s)) > 0);
+  const trends = Object.values(s?.change ?? {}).some((v) => v !== null);
   const layer = (shown) => ({
-    className: cn('transition-[opacity,visibility] duration-500 [grid-area:1/1]', !shown && 'invisible opacity-0'),
+    className: cn('min-w-0 transition-[opacity,visibility] duration-500 [grid-area:1/1]', !shown && 'invisible opacity-0'),
     'aria-hidden': !shown || undefined,
   });
   return (
-    <section aria-label={t(view === 'first' ? 'map.board.first.title' : 'map.board.stats.title')} className="mt-8 grid rounded-card border border-line bg-surface p-5 sm:p-6">
+    <section aria-label={t(view === 'first' ? 'map.board.first.title' : 'map.board.stats.title')} className="grid rounded-card border border-line bg-surface p-5 shadow-card sm:p-7">
       {/* Both layers always take their space, so nothing moves when they swap. */}
       <div {...layer(view === 'first')}><FirstMonth unreachable={unreachable} onRetry={onRetry} /></div>
       <div {...layer(view !== 'first')}>
-        <h2 className="flex flex-wrap items-center gap-2.5 text-lg font-bold">{t('map.board.stats.title')}<DemoBadge /></h2>
-        <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-3">
-          {items.map(([k, v]) => (
-            <div key={k} className="flex flex-col-reverse justify-end">
-              <dt className="mt-0.5 text-sm text-balance text-muted">{t(`map.board.stats.${k}`)}</dt>
-              <dd className="tabular h-9 font-display text-3xl font-bold">{s ? <NumberTicker value={v} /> : <Skeleton className="h-8 w-16" />}</dd>
+        <h2 className="flex items-center gap-1.5 text-xl font-bold">{t('map.board.stats.title')}<DemoTip /></h2>
+        <p className={cn('min-h-5 text-sm text-muted', s && !trends && 'invisible')}>{t('chart.compared')}</p>
+        <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3">
+          {items.map(([k, Icon, get, key = k]) => (
+            <div key={k} className="grid grid-cols-[auto_1fr] content-start items-start gap-x-3">
+              <span aria-hidden="true" className="row-span-3 mt-0.5 grid size-9 place-items-center rounded-full bg-soft text-primary sm:size-11"><Icon className="size-4.5 sm:size-5" /></span>
+              <dt className="order-2 col-start-2 text-sm text-balance text-muted">{t(`map.board.stats.${k}`)}</dt>
+              <dd className="tabular order-1 col-start-2 h-9 font-display text-2xl font-bold sm:text-3xl">{s ? <NumberTicker value={get(s)} /> : <Skeleton className="h-8 w-16" />}</dd>
+              <dd className="order-3 col-start-2 min-h-5"><Trend value={s?.change?.[key]} /></dd>
             </div>
           ))}
         </dl>
+        {/* A server from before this chart existed sends no days. */}
+        {(!s || s.series) && (
+          <figure className="mt-6 border-t border-line pt-4">
+            <figcaption className="text-sm text-muted">{t('map.board.stats.days')}</figcaption>
+            <div className="mt-2 h-18">{s ? <Suspense fallback={<Skeleton className="h-full" />}><MealsArea data={s.series} spark /></Suspense> : <Skeleton className="h-full" />}</div>
+          </figure>
+        )}
       </div>
     </section>
   );
@@ -99,11 +115,31 @@ export function BoardRules({ role }) {
   const { t } = useTranslation();
   const rules = [[CircleCheck, `${role}Rule`], [CalendarClock, 'monthRule'], [ShieldCheck, 'nameRule']];
   return (
-    <section aria-labelledby="board-rules" className="mt-8">
-      <h2 id="board-rules" className="text-lg font-bold">{t('map.board.rules')}</h2>
-      <ul className="mt-3 grid gap-3 sm:grid-cols-3 sm:gap-5">
-        {rules.map(([Icon, k]) => <li key={k} className="flex gap-3 text-sm text-muted sm:flex-col sm:gap-2"><Icon aria-hidden="true" className="size-5 shrink-0 text-primary" />{t(`map.board.${k}`)}</li>)}
+    <section aria-labelledby="board-rules">
+      <h2 id="board-rules" className="text-xl font-bold">{t('map.board.rules')}</h2>
+      <ul className="mt-4 grid gap-4">
+        {rules.map(([Icon, k]) => <li key={k} className="flex gap-3 text-sm text-muted"><span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-full bg-soft text-primary"><Icon className="size-4.5" /></span><span className="pt-1.5">{t(`map.board.${k}`)}</span></li>)}
       </ul>
+    </section>
+  );
+}
+
+export function BadgesExplained() {
+  const { t, i18n } = useTranslation();
+  return (
+    <section aria-labelledby="board-badges" className="border-y border-line bg-surface py-12 sm:py-14">
+      <div className="container-page max-w-5xl">
+        <h2 id="board-badges" className="text-2xl font-bold">{t('map.board.badges.title')}</h2>
+        <p className="mt-1 text-muted">{t('map.board.badges.text')}</p>
+        <ul className="mt-6 grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
+          {BADGES.map((b) => (
+            <Reveal as="li" key={b.id} className="flex items-center gap-4">
+              <Medal id={b.id} className="size-14 shrink-0" />
+              <div><p className="font-bold">{t(`impact.badge.${b.id}`)}</p><p className="text-sm text-muted">{t(`map.board.badges.${b.field}`, { count: b.goal, n: formatNumber(b.goal, i18n.resolvedLanguage) })}</p></div>
+            </Reveal>
+          ))}
+        </ul>
+      </div>
     </section>
   );
 }

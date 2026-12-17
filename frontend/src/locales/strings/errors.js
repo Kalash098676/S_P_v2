@@ -28,5 +28,7 @@ export default {
   VERIFICATION_LIMIT: ['Your documents were rejected 3 times. Please contact support.', 'आपके दस्तावेज़ 3 बार अस्वीकार हुए। सहायता से संपर्क करें।'],
   BAD_DOCUMENT: ['Please upload the documents again', 'कृपया दस्तावेज़ फिर से अपलोड करें'],
   BAD_TRANSITION: ['That action no longer applies. Please refresh.', 'यह कार्रवाई अब लागू नहीं है। रीफ़्रेश करें।'],
+  ROLE_BUSY: ['This person has a rescue in progress. Try again when it is finished.', 'इनका एक रेस्क्यू जारी है। उसके पूरा होने पर फिर कोशिश करें।'],
+  VERIFICATION_SUSPENDED: ['This account is suspended. Reinstate it first.', 'यह खाता निलंबित है। पहले इसे बहाल करें।'],
   field: ['Please check this', 'कृपया यह जानकारी जाँचें'],
 };

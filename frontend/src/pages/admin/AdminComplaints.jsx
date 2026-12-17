@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button.jsx';
@@ -45,13 +45,16 @@ function Item({ c }) {
   );
 }
 
+const STATUSES = ['open', 'investigating', 'upheld', 'dismissed'];
+
 export default function AdminComplaints() {
   const { t } = useTranslation();
-  const [status, setStatus] = useState('open');
+  const [params, setParams] = useSearchParams();
+  const status = STATUSES.includes(params.get('status')) ? params.get('status') : 'open';
   return (
     <div className="mx-auto max-w-4xl">
       <PageTitle title={t('admin.nav.complaints')} />
-      <Tabs label={t('admin.u.status')} value={status} onChange={setStatus} tabs={['open', 'investigating', 'upheld', 'dismissed'].map((s) => [s, t(`complaint.status.${s}`)])}>
+      <Tabs label={t('admin.u.status')} value={status} onChange={(s) => setParams({ status: s }, { replace: true })} tabs={STATUSES.map((s) => [s, t(`complaint.status.${s}`)])}>
         <Paged path="complaints" params={{ status }}>{(items) => <div className="grid gap-4">{items.map((c) => <Item key={c.id} c={c} />)}</div>}</Paged>
       </Tabs>
     </div>

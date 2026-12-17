@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 
-/** Re-renders on a timer so countdowns stay current. */
-export function useNow(intervalMs = 1000) {
+/** The current time, renewed every so often, for countdowns and "5 minutes ago". */
+export function useNow(every = 30_000) {
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
-    const id = setInterval(() => setNow(Date.now()), intervalMs);
+    const id = setInterval(() => setNow(Date.now()), every);
     return () => clearInterval(id);
-  }, [intervalMs]);
+  }, [every]);
   return now;
 }

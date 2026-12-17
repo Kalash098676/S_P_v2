@@ -5,6 +5,8 @@ import { authenticate, requireRole } from '../../middleware/auth.js';
 import { validate } from '../../middleware/validate.js';
 import { notFound } from '../../utils/errors.js';
 import { istMonthStart } from '../../utils/time.js';
+import { positionOf } from './board.js';
+import { boardFilter } from './schema.js';
 import { BADGES, roleFilter, totalsFor } from './service.js';
 
 export const impactRouter = Router();
@@ -19,6 +21,11 @@ impactRouter.get('/me', async (req, res) => {
     ImpactRecord.find(match).sort('-createdAt').limit(20).populate('donation', 'title').lean(),
   ]);
   res.json({ total, month, records: records.map(record) });
+});
+
+/** The signed-in member's own place on the public leaderboard. */
+impactRouter.get('/position', validate({ query: z.object(boardFilter) }), async (req, res) => {
+  res.json({ position: await positionOf(req.user, req.valid.query) });
 });
 
 impactRouter.get('/badges', async (req, res) => {

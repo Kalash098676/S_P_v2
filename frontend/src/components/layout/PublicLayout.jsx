@@ -8,10 +8,11 @@ import { PageTransition } from '@/components/motion/index.jsx';
 import { useAuth } from '@/features/auth/AuthContext.jsx';
 import { CONTACT_EMAIL, GITHUB_URL } from '@/lib/config.js';
 import { cn } from '@/lib/utils.js';
+import { DemoLine } from './DemoNote.jsx';
 import { Logo } from './Logo.jsx';
 import { Toggles } from './Toggles.jsx';
 
-const LINKS = [['/how-it-works', 'how'], ['/map', 'map'], ['/leaderboard', 'leaderboard'], ['/food-safety', 'safety']];
+const LINKS = [['/how-it-works', 'how'], ['/map', 'map'], ['/leaderboard', 'leaderboard'], ['/impact-report', 'impact'], ['/food-safety', 'safety']];
 const linkClass = ({ isActive }) => cn('rounded-control px-3 py-2.5 text-sm font-medium transition-colors hover:bg-raised', isActive && 'text-primary');
 
 const footLink = 'inline-flex min-h-11 items-center gap-2 rounded-control px-3 text-sm text-muted hover:text-ink';
@@ -22,9 +23,9 @@ export function PublicLayout() {
   const { pathname } = useLocation();
   const signedIn = useAuth().status === 'in';
   return (
-    <div className="isolate flex min-h-dvh flex-col">
-      <a href="#main" className="sr-only z-50 rounded-control bg-primary px-4 py-2 text-on-primary focus:not-sr-only focus:fixed focus:top-[calc(var(--demo-h,0px)+0.75rem)] focus:left-3">{t('common.skip')}</a>
-      <header className="sticky top-[calc(var(--demo-h,0px)+0.75rem)] z-40 mx-auto w-full max-w-[76rem] px-3">
+    <div className="isolate flex min-h-dvh flex-col print:block print:min-h-0">
+      <a href="#main" className="sr-only z-50 rounded-control bg-primary px-4 py-2 text-on-primary focus:not-sr-only focus:fixed focus:top-3 focus:left-3">{t('common.skip')}</a>
+      <header className="sticky top-3 z-40 mx-auto w-full max-w-[76rem] px-3">
         <div className="glass flex h-16 items-center gap-1 rounded-card px-4 shadow-card">
           <Logo />
           <nav aria-label={t('nav.main')} className="mx-auto hidden lg:flex">
@@ -68,7 +69,7 @@ export function PublicLayout() {
           </nav>
         </div>
         <div className="border-t border-line"><div className="container-page flex items-center justify-between gap-4 py-2 text-sm text-muted">
-          <p>{t('landing.footer.made')}</p><div className="flex"><Toggles /></div>
+          <div className="py-1.5"><p>{t('landing.footer.made')}</p><DemoLine /></div><div className="flex shrink-0"><Toggles /></div>
         </div></div>
       </footer>
     </div>

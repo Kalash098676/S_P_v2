@@ -9,10 +9,7 @@ import './styles/index.css';
 import App from './App.jsx';
 import { AuthProvider } from './features/auth/AuthContext.jsx';
 import { ErrorBoundary } from './components/ui/states.jsx';
-import { DemoBanner } from './components/layout/DemoBanner.jsx';
-import { API_URL, DEMO_MODE } from './lib/config.js';
-
-if (DEMO_MODE) document.documentElement.classList.add('demo');
+import { API_URL } from './lib/config.js';
 
 // The free API server sleeps. Wake it now, before any page asks for data.
 // no-cors: the answer is not needed, and this way it never logs an error.
@@ -40,12 +37,11 @@ const client = new QueryClient({
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    {DEMO_MODE && <DemoBanner />}
     <ErrorBoundary>
     <QueryClientProvider client={client}>
       <MotionConfig reducedMotion="user">
         <BrowserRouter><AuthProvider><App /></AuthProvider></BrowserRouter>
-        <Toaster position="top-center" offset={{ top: 'calc(var(--demo-h, 0px) + 24px)' }} mobileOffset={{ top: 'calc(var(--demo-h, 0px) + 16px)' }} toastOptions={{ style: { background: 'var(--c-surface)', color: 'var(--c-ink)', border: '1px solid var(--c-line)', borderRadius: 14 } }} />
+        <Toaster position="top-center" toastOptions={{ style: { background: 'var(--c-surface)', color: 'var(--c-ink)', border: '1px solid var(--c-line)', borderRadius: 14 } }} />
       </MotionConfig>
     </QueryClientProvider>
     </ErrorBoundary>

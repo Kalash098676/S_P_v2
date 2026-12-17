@@ -91,14 +91,14 @@ To allow Vercel preview deployments, also set `VERCEL_PROJECT` (the project name
 
 ## 9. Create the admin
 
-Admins can only be created from the command line. On your own computer, make sure `MONGO_URI` in `backend/.env` points at the Atlas database, then run:
+There is exactly one admin, and it can only be created from the command line. On your own computer, make sure `MONGO_URI` in `backend/.env` points at the Atlas database, and set `ADMIN_EMAIL` and `ADMIN_PASSWORD` (12 or more characters, in quotes) in the same file. Then run:
 
 ```bash
 cd backend
-npm run admin:create
+npm run create:admin
 ```
 
-It asks for an email and a password of at least 12 characters. Running it again with the same email resets the password.
+It asks for a value that is missing. Running it again resets the password. If it finds other admins, it lists them and asks for `yes` before removing their admin access. Setting the two values in Render is not enough: the command has to run.
 
 ## 10. Check it works
 
@@ -113,7 +113,7 @@ It asks for an email and a password of at least 12 characters. Running it again 
 This fills the live site with about 120 invented rescues so it can be shown to people before the launch. Every record is marked `demo: true`. The scripts only add or remove marked records and never touch real ones. Do the steps in this order.
 
 1. **Render first.** Deploy the latest commit and wait for **Live**. The server has to know about the marker before the data arrives, because it keeps demo and real records apart: real food is never offered to a demo NGO.
-2. **Website.** Set `VITE_DEMO_MODE=true` in `frontend/.env.production` and push, or add it in Vercel and redeploy. Every page then shows a fixed banner, and the numbers carry a "Demo" badge.
+2. **Website.** Set `VITE_DEMO_MODE=true` in `frontend/.env.production` and push, or add it in Vercel and redeploy. The footer then says that the numbers are sample data, and an info icon beside the totals says the same.
 3. **Add the data.** On your own computer, with `MONGO_URI` in `backend/.env` pointing at the live database:
 
 ```powershell
@@ -123,7 +123,7 @@ $env:ALLOW_SHOWCASE_SEED="true"; npm run seed:showcase
 
    On Mac or Linux: `ALLOW_SHOWCASE_SEED=true npm run seed:showcase`
 
-   Type the database name when asked. The password for the four demo logins is shown once, at the end. The demo admin has full admin rights on the live site, real accounts included, so keep that password private.
+   Type the database name when asked. The password for the demo donor, NGO and volunteer is shown once, at the end. There is no demo admin: the one real admin sees everything.
 
 Good to know:
 - Four rescues stay active. Two open donations end by themselves after a few hours, like real ones.
@@ -136,7 +136,7 @@ Good to know:
    To only hide the demo data from the public numbers, set `INCLUDE_DEMO_DATA=false` in Render instead. The demo logins keep working.
 2. Delete `VITE_DEMO_MODE` from `frontend/.env.production` and push. If you also added it in Vercel, delete it there and redeploy.
 
-Never remove the banner while demo data is still being counted: visitors would take invented rescues for real ones.
+Never remove the sample-data note while demo data is still being counted: visitors would take invented rescues for real ones.
 
 ## Optional: a separate demo site
 
@@ -170,7 +170,7 @@ npm run seed:demo
 | `VITE_API_BASE_URL` | `https://YOUR-DEMO-SERVICE.onrender.com` |
 | `VITE_SOCKET_URL` | The same address |
 
-Every page of the demo then carries a fixed "demo data" banner.
+The footer of the demo then says that the numbers are sample data.
 
 The demo logins are `donor@demo.in`, `ngo@demo.in`, `volunteer@demo.in` and `admin@demo.in`. Their password is in this public code, so anyone can log in, also as admin. Never enter real names, addresses or documents there. Render's free running hours are shared by all your services, so do not keep both awake all the time.
 

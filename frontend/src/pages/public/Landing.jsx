@@ -9,7 +9,7 @@ import { useDocumentTitle } from '@/components/layout/PageTitle.jsx';
 import { NumberTicker } from '@/components/motion/index.jsx';
 import { RescueRide } from '@/features/landing/RescueRide.jsx';
 import { api } from '@/lib/api.js';
-import { DemoBadge } from '@/components/layout/DemoBanner.jsx';
+import { DemoTip } from '@/components/layout/DemoNote.jsx';
 import { useSlow } from '@/hooks/useSlow.js';
 import { publicQuery, publicRequest } from '@/lib/publicQuery.js';
 import { cn } from '@/lib/utils.js';
@@ -93,10 +93,10 @@ function Stats({ query }) {
   return (
     <section aria-label={t('landing.stats.label')} className="border-y border-line bg-surface">
       {/* Both layers always take their space, so nothing moves when they swap. */}
-      <div className="container-page grid items-center py-10">
+      <div className="container-page relative grid items-center py-10">
+        {!promises && s && <span className="absolute top-3 right-5 sm:right-8"><DemoTip /></span>}
         <Promises {...layer(promises)} />
         <div {...layer(!promises)}>
-          <DemoBadge className="mb-4" />
           <dl className="grid grid-cols-2 gap-y-6 lg:grid-cols-4">
             {items.map(([k, v]) => (
               <div key={k} className="flex flex-col-reverse justify-end pr-4">

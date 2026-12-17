@@ -11,6 +11,7 @@
     "dev:local": "node scripts/devLocal.js",
     "start": "node src/server.js",
     "test": "node --test --test-concurrency=1 \"tests/**/*.test.js\"",
+    "create:admin": "node scripts/createAdmin.js",
     "admin:create": "node scripts/createAdmin.js",
     "seed:demo": "node scripts/seedDemo.js",
     "seed:showcase": "node scripts/seedShowcase.js",

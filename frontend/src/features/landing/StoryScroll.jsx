@@ -83,20 +83,20 @@ export function StoryScroll() {
   const root = useRef(null);
   const { t } = useTranslation();
   return (
-    <section className="container-page py-14 sm:py-16" aria-labelledby="story">
+    <section className="border-t border-line bg-surface" aria-labelledby="story"><div className="container-page py-14 sm:py-20">
       <h2 id="story" className="mx-auto max-w-2xl text-center text-2xl font-bold sm:text-4xl">{t('landing.story.title')}</h2>
       <ol ref={root} className="relative mt-9 grid gap-9 md:gap-12">
         <li aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-1/2 hidden w-[16%] -translate-x-1/2 md:block"><Route target={root} /></li>
         {[1, 2, 3, 4].map((n) => (
           <li key={n} className={cn('relative flex flex-col gap-5 md:items-center md:justify-between md:gap-16', n % 2 ? 'md:flex-row' : 'md:flex-row-reverse')}>
-            <Reveal y={20} className="max-w-md md:w-5/12">
+            <Reveal className="max-w-md md:w-5/12">
               <h3 className="flex items-center gap-3 text-xl font-bold sm:text-2xl"><span className="tabular grid size-9 shrink-0 place-items-center rounded-full bg-primary text-base text-on-primary">{n}</span>{t(`landing.story.s${n}t`)}</h3>
               <p className="mt-2 text-muted sm:text-lg">{t(`landing.story.s${n}`)}</p>
             </Reveal>
-            <Reveal y={20} delay={0.08} className="flex md:w-5/12 md:justify-center"><Visual step={n} /></Reveal>
+            <Reveal delay={0.08} className="flex md:w-5/12 md:justify-center"><Visual step={n} /></Reveal>
           </li>
         ))}
       </ol>
-    </section>
+    </div></section>
   );
 }
