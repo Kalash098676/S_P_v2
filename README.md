@@ -140,7 +140,7 @@ Open http://localhost:5173. Every demo account uses the password `Demo@12345`:
 | Command (in `backend`) | What it does |
 | --- | --- |
 | `npm test` | Runs the API tests on a throwaway database |
-| `npm run admin:create` | Creates the admin, or resets the password. Needs `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env` |
+| `npm run admin:create` | Asks for an email and password, then creates the admin or resets the password |
 | `npm run seed:demo` | Adds demo data. Only runs on a local database and refuses Atlas |
 
 `npm test` and `npm run build` also work in `frontend`.

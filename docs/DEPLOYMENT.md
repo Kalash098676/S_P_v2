@@ -91,21 +91,14 @@ To allow Vercel preview deployments, also set `VERCEL_PROJECT` (the project name
 
 ## 9. Create the admin
 
-Admins can only be created from the command line. On your own computer, put these in `backend/.env`, with `MONGO_URI` pointing at the Atlas database:
-
-```
-ADMIN_EMAIL=you@example.com
-ADMIN_PASSWORD=at-least-12-characters
-```
-
-Then run:
+Admins can only be created from the command line. On your own computer, make sure `MONGO_URI` in `backend/.env` points at the Atlas database, then run:
 
 ```bash
 cd backend
 npm run admin:create
 ```
 
-Delete both lines afterwards. Running it again with the same email resets the password.
+It asks for an email and a password of at least 12 characters. Running it again with the same email resets the password.
 
 ## 10. Check it works
 
