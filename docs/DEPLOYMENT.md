@@ -113,7 +113,7 @@ It asks for an email and a password of at least 12 characters. Running it again 
 This fills the live site with about 120 invented rescues so it can be shown to people before the launch. Every record is marked `demo: true`. The scripts only add or remove marked records and never touch real ones. Do the steps in this order.
 
 1. **Render first.** Deploy the latest commit and wait for **Live**. The server has to know about the marker before the data arrives, because it keeps demo and real records apart: real food is never offered to a demo NGO.
-2. **Vercel.** Add `VITE_DEMO_MODE` = `true` and redeploy. Every page then shows a fixed banner, and the numbers carry a "Demo" badge.
+2. **Website.** Set `VITE_DEMO_MODE=true` in `frontend/.env.production` and push, or add it in Vercel and redeploy. Every page then shows a fixed banner, and the numbers carry a "Demo" badge.
 3. **Add the data.** On your own computer, with `MONGO_URI` in `backend/.env` pointing at the live database:
 
 ```powershell
@@ -134,7 +134,7 @@ Good to know:
 
 1. `$env:ALLOW_SHOWCASE_SEED="true"; npm run unseed:showcase`. This also removes what people did while logged in as a demo user, and the files they uploaded. The admin audit log is kept.
    To only hide the demo data from the public numbers, set `INCLUDE_DEMO_DATA=false` in Render instead. The demo logins keep working.
-2. Delete `VITE_DEMO_MODE` in Vercel and redeploy.
+2. Delete `VITE_DEMO_MODE` from `frontend/.env.production` and push. If you also added it in Vercel, delete it there and redeploy.
 
 Never remove the banner while demo data is still being counted: visitors would take invented rescues for real ones.
 
