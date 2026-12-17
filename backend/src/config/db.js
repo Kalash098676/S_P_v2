@@ -10,6 +10,9 @@ export async function connectDb(uri) {
 
 export const dbState = () => ['disconnected', 'connected', 'connecting', 'disconnecting'][mongoose.connection.readyState] ?? 'unknown';
 
+/** The database name in a MongoDB address, or '' when it has none. */
+export const dbNameOf = (uri) => uri.replace(/^mongodb(\+srv)?:\/\//, '').split('?')[0].split('/')[1] ?? '';
+
 export function isHostedUri(uri) {
   if (uri.startsWith('mongodb+srv://')) return true;
   const hosts = uri.replace(/^mongodb:\/\//, '').split('/')[0].split('@').pop().split(',');

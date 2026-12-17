@@ -79,7 +79,8 @@ function Promises({ className, ...props }) {
 function Stats({ query }) {
   const { t } = useTranslation();
   const s = query.data;
-  const items = [['mealsToday', s?.today.meals], ['active', s?.activeRescues], ['total', s?.total.meals], ['co2', s?.total.co2eKg]];
+  const items = [['mealsToday', s?.today.meals], ['active', s?.activeRescues], ['total', s?.total.meals], ['co2', s?.total.co2eKg]]
+    .filter(([, v]) => !s || Math.round(v) > 0); // never a zero
   const slow = useSlow(!s, 4000);
   // Numbers (or their placeholders) for the first seconds, promises when the
   // server is slow, unreachable or has nothing to count yet.

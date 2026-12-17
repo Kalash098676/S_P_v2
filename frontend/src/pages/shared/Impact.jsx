@@ -62,16 +62,16 @@ export default function Impact() {
       <QueryState query={me}>
         {(d) => (
           <>
-            <div><motion.ul variants={stagger} initial="hidden" animate="show" className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+            {d.total.meals > 0 ? <div><motion.ul variants={stagger} initial="hidden" animate="show" className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
               <StatTile label={t('dash.meals')} value={d.total.meals} />
               <StatTile label={t('dash.kg')} value={d.total.kg} digits={1} />
               <StatTile label={t('dash.co2')} value={d.total.co2eKg} digits={1} />
               <StatTile label={t('impact.water')} value={d.total.waterL} />
-            </motion.ul><p className="mt-2 text-sm text-muted">{t('impact.note')}</p></div>
+            </motion.ul><p className="mt-2 text-sm text-muted">{t('impact.note')}</p></div> : <EmptyState title={t('impact.empty')} />}
             <section aria-labelledby="badges"><h2 id="badges" className="mb-4 text-lg font-bold">{t('impact.badges')}</h2><QueryState query={badges}>{(b) => <Badges badges={b} />}</QueryState></section>
-            <section aria-labelledby="certs"><h2 id="certs" className="text-lg font-bold">{t('impact.certs')}</h2><p className="mb-3 text-muted">{t('impact.certsText')}</p>
-              {d.records.length ? <Card className="py-2 sm:py-2"><ul className="divide-y divide-line">{d.records.map((r) => <Certificate key={r.certificateId} r={r} />)}</ul></Card> : <EmptyState title={t('impact.empty')} />}
-            </section>
+            {d.records.length > 0 && <section aria-labelledby="certs"><h2 id="certs" className="text-lg font-bold">{t('impact.certs')}</h2><p className="mb-3 text-muted">{t('impact.certsText')}</p>
+              <Card className="py-2 sm:py-2"><ul className="divide-y divide-line">{d.records.map((r) => <Certificate key={r.certificateId} r={r} />)}</ul></Card>
+            </section>}
           </>
         )}
       </QueryState>

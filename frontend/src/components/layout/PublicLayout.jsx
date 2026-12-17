@@ -23,8 +23,8 @@ export function PublicLayout() {
   const signedIn = useAuth().status === 'in';
   return (
     <div className="isolate flex min-h-dvh flex-col">
-      <a href="#main" className="sr-only z-50 rounded-control bg-primary px-4 py-2 text-on-primary focus:not-sr-only focus:fixed focus:top-3 focus:left-3">{t('common.skip')}</a>
-      <header className="sticky top-3 z-40 mx-auto w-full max-w-[76rem] px-3">
+      <a href="#main" className="sr-only z-50 rounded-control bg-primary px-4 py-2 text-on-primary focus:not-sr-only focus:fixed focus:top-[calc(var(--demo-h,0px)+0.75rem)] focus:left-3">{t('common.skip')}</a>
+      <header className="sticky top-[calc(var(--demo-h,0px)+0.75rem)] z-40 mx-auto w-full max-w-[76rem] px-3">
         <div className="glass flex h-16 items-center gap-1 rounded-card px-4 shadow-card">
           <Logo />
           <nav aria-label={t('nav.main')} className="mx-auto hidden lg:flex">

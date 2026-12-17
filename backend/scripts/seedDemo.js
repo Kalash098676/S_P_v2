@@ -1,9 +1,13 @@
-/** Demo data for local databases only. Refuses any hosted MongoDB. */
+/**
+ * Deletes everything in the database, then adds demo data.
+ * Runs on local databases. A hosted one needs ALLOW_DEMO_SEED=true and a
+ * database name containing "demo", so it can never reach the real data.
+ */
 import crypto from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import mongoose from 'mongoose';
 import { env } from '../src/config/env.js';
-import { connectDb, isHostedUri } from '../src/config/db.js';
+import { connectDb, dbNameOf, isHostedUri } from '../src/config/db.js';
 import { Complaint, Donation, Event, Fridge, ImpactRecord, Rating, TrustEvent, User, UserBadge, Verification } from '../src/models/index.js';
 import { hashPassword } from '../src/modules/auth/routes.js';
 import { BADGES } from '../src/modules/impact/service.js';
@@ -21,9 +25,17 @@ const near = ([lng, lat], d = 0.05) => point(lng + (rand() - 0.5) * d, lat + (ra
 const CITIES = { Delhi: [77.209, 28.6139], Mumbai: [72.8777, 19.076], Bengaluru: [77.5946, 12.9716], Jaipur: [75.7873, 26.9124], Lucknow: [80.9462, 26.8467], Pune: [73.8567, 18.5204] };
 const MEALS = ['Dal, rice and roti', 'Veg biryani', 'Chole and puri', 'Idli and sambar', 'Paneer curry and naan', 'Rajma chawal', 'Pav bhaji', 'Khichdi'];
 
+/** Throws unless this database may be wiped and filled with demo data. */
+export function assertSeedAllowed(uri, allow) {
+  if (!isHostedUri(uri)) return;
+  if (allow !== 'true') throw new Error('Refusing to seed: MONGO_URI is a hosted database. For a separate demo database, also set ALLOW_DEMO_SEED=true.');
+  if (!/demo/i.test(dbNameOf(uri))) throw new Error(`Refusing to seed: the hosted database is called "${dbNameOf(uri) || 'test'}". Its name must contain "demo", for example shareplate_demo.`);
+}
+
 export async function seedDemo() {
-  if (isHostedUri(env.MONGO_URI)) throw new Error('Refusing to seed: MONGO_URI is a hosted database. Demo data is for local databases only.');
+  assertSeedAllowed(env.MONGO_URI, process.env.ALLOW_DEMO_SEED);
   if (mongoose.connection.readyState !== 1) await connectDb(env.MONGO_URI);
+  if (isHostedUri(env.MONGO_URI) && mongoose.connection.name !== dbNameOf(env.MONGO_URI)) throw new Error('Refusing to seed: connected to a different database than MONGO_URI names.');
   await Promise.all(Object.values(mongoose.models).map((m) => m.deleteMany({})));
 
   const passwordHash = await hashPassword(DEMO_PASSWORD);

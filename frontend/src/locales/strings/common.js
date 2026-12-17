@@ -12,6 +12,7 @@ export default {
   toLight: ['Switch to light mode', 'लाइट मोड चालू करें'],
   retry: ['Try again', 'फिर कोशिश करें'],
   loading: ['Loading', 'लोड हो रहा है'],
+  demo: ['Demo data. These numbers are examples, not real rescues.', 'डेमो डेटा। ये आँकड़े सिर्फ़ उदाहरण हैं, असली रेस्क्यू के नहीं।'],
   stillConnecting: ['Still connecting…', 'अभी भी कनेक्ट हो रहा है…'],
   connecting: ['Connecting…', 'कनेक्ट हो रहा है…'],
   previous: ['Previous', 'पिछला'],

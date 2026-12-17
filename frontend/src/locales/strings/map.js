@@ -16,6 +16,18 @@ export default {
     rescues_one: ['{{count}} rescue', '{{count}} रेस्क्यू'], rescues_other: ['{{count}} rescues', '{{count}} रेस्क्यू'],
     meals: ['{{n}} meals', '{{n}} थालियाँ'],
     open: ['Open place', 'खाली जगह'],
+    donorNone: ['No donors on the board yet.', 'बोर्ड पर अभी कोई दाता नहीं।'],
+    ngoNone: ['No NGOs on the board yet.', 'बोर्ड पर अभी कोई NGO नहीं।'],
+    volunteerNone: ['No volunteers on the board yet.', 'बोर्ड पर अभी कोई स्वयंसेवक नहीं।'],
+    waiting: ['The ranking shows here once we are connected.', 'कनेक्ट होते ही रैंकिंग यहाँ दिखेगी।'],
+    first: {
+      title: ['Be on the first leaderboard', 'पहले लीडरबोर्ड पर अपना नाम लाएँ'],
+      text: ['SharePlate is new. The first donors, NGOs and volunteers to complete a rescue will open this board.', 'SharePlate नया है। सबसे पहले रेस्क्यू पूरा करने वाले दाता, NGO और स्वयंसेवक इस बोर्ड की शुरुआत करेंगे।'],
+      post: ['Post surplus food', 'बचा खाना पोस्ट करें'],
+      accept: ['An NGO accepts', 'NGO स्वीकार करता है'],
+      deliver: ['A volunteer delivers', 'स्वयंसेवक पहुँचाता है'],
+      connecting: ['Still connecting to the server…', 'सर्वर से अभी भी कनेक्ट हो रहा है…'],
+    },
     stats: {
       title: ['Everyone together, so far', 'अब तक सबने मिलकर'],
       meals: ['meals saved', 'थालियाँ बचाई गईं'],

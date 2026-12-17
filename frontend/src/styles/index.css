@@ -181,3 +181,8 @@
 
 .route-live { stroke-dasharray: 14 10; animation: route 1.2s linear infinite; }
 @keyframes route { to { stroke-dashoffset: -24; } }
+
+/* Demo mode: room for the banner that is fixed to the top of every page. */
+.demo { --demo-h: 3.25rem; scroll-padding-top: var(--demo-h); }
+.demo body { padding-top: var(--demo-h); }
+@media (min-width: 40rem) { .demo { --demo-h: 2.25rem; } }

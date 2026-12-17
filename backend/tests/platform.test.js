@@ -63,3 +63,15 @@ test('hosted database URIs are recognised', () => {
 test('operator keys are stripped at any depth', () => {
   assert.deepEqual(stripOperators({ a: { $gt: 1, b: [{ $ne: 2, c: 3 }] }, 'x.y': 1 }), { a: { b: [{ c: 3 }] } });
 });
+
+test('demo data only goes to local databases or an allowed hosted demo', async () => {
+  const { assertSeedAllowed } = await import('../scripts/seedDemo.js');
+  const host = (name) => `mongodb+srv://u:p@c.mongodb.net/${name}?retryWrites=true`;
+  assert.doesNotThrow(() => assertSeedAllowed('mongodb://127.0.0.1:27017/shareplate'));
+  assert.doesNotThrow(() => assertSeedAllowed(host('shareplate_demo'), 'true'));
+  assert.throws(() => assertSeedAllowed(host('shareplate_demo')), /ALLOW_DEMO_SEED/);
+  assert.throws(() => assertSeedAllowed(host('shareplate_demo'), '1'), /ALLOW_DEMO_SEED/);
+  for (const name of ['shareplate_v2', 'test', '']) assert.throws(() => assertSeedAllowed(host(name), 'true'), /must contain "demo"/);
+  // "demo" anywhere else in the address does not count.
+  assert.throws(() => assertSeedAllowed('mongodb+srv://demo:demo@demo.mongodb.net/shareplate_v2?appName=demo', 'true'), /must contain "demo"/);
+});

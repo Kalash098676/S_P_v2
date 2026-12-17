@@ -9,7 +9,7 @@ import { QueryState } from '@/components/ui/states.jsx';
 import { Tabs } from '@/components/ui/tabs.jsx';
 import { PageTitle } from '@/components/layout/PageTitle.jsx';
 import { ease, NumberTicker, stagger, staggerItem } from '@/components/motion/index.jsx';
-import { BoardRules, BoardStats, OpenPodium } from '@/features/landing/BoardExtras.jsx';
+import { BoardRules, BoardStats, OpenPodium, useBoardStats } from '@/features/landing/BoardExtras.jsx';
 import { api } from '@/lib/api.js';
 import { useSlow } from '@/hooks/useSlow.js';
 import { publicQuery, publicRequest } from '@/lib/publicQuery.js';
@@ -25,21 +25,28 @@ export default function Leaderboard() {
   const q = useQuery({ queryKey: ['leaderboard', role], queryFn: () => api.get(`/public/leaderboard?role=${role}`, publicRequest), ...publicQuery });
   const unreachable = q.isError && !(q.error.status >= 400);
   const slow = useSlow(q.data === undefined, 8000) || unreachable;
+  const stats = useBoardStats();
+  const first = stats.view === 'first';
   // Cancel first: a try that is waiting for its turn would swallow the new one.
-  const retry = () => qc.cancelQueries({ queryKey: ['leaderboard', role] }).then(() => q.refetch());
+  const again = (queryKey) => qc.cancelQueries({ queryKey }).then(() => qc.refetchQueries({ queryKey }));
+  const retry = () => { again(['leaderboard', role]); if (!stats.data) again(['public', 'stats']); };
+  const join = (variant) => <Button asChild variant={variant}><Link to={`/register?role=${role}`}>{t(`landing.hero.${CTA[role]}`)}</Link></Button>;
+  // The first-month card already says "be the first" and "connecting", so the tab stays short.
+  const short = (line) => <><OpenPodium /><div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-3 text-center"><p className="text-muted">{t(line)}</p>{join('secondary')}</div></>;
   return (
     <div className="container-page max-w-3xl pt-10">
       <PageTitle title={t('map.board.title')}>{t('map.board.text')}</PageTitle>
-      <BoardStats />
+      <BoardStats stats={stats} onRetry={retry} />
       <div className="mt-8"><Tabs label={t('map.board.title')} value={role} onChange={setRole} tabs={['donor', 'ngo', 'volunteer'].map((r) => [r, t(`map.board.${r}`)])}>
-        {slow && q.data === undefined && (!q.isError || unreachable) ? (
+        {stats.unreachable && q.data === undefined && (!q.isError || unreachable) ? short('map.board.waiting') : slow && q.data === undefined && (!q.isError || unreachable) ? (
           <EmptyState title={t('map.board.empty')} action={<Button variant="secondary" onClick={retry}>{t('common.retry')}</Button>}>
             {t('map.board.emptyText')}
             <span role="status" className="mt-2 block text-sm">{t(q.isFetching ? 'common.stillConnecting' : 'common.offline')}</span>
           </EmptyState>
         ) : <QueryState query={q}>
           {({ rows }) => {
-            if (!rows.length) return <><OpenPodium /><EmptyState title={t('map.board.empty')} action={<Button asChild variant="accent"><Link to={`/register?role=${role}`}>{t(`landing.hero.${CTA[role]}`)}</Link></Button>}>{t('map.board.emptyText')}</EmptyState></>;
+            if (!rows.length && first) return short(`map.board.${role}None`);
+            if (!rows.length) return <><OpenPodium /><EmptyState title={t('map.board.empty')} action={join('accent')}>{t('map.board.emptyText')}</EmptyState></>;
             const podium = rows.length >= 3 ? [2, 1, 3] : [];
             return (
               <div key={role}>

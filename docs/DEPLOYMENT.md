@@ -108,6 +108,42 @@ It asks for an email and a password of at least 12 characters. Running it again 
 4. Complete one rescue on two phones, and scan the QR code at pickup.
 5. Open the certificate's QR code.
 
+## Optional: a separate demo site
+
+A demo shows invented rescues, so it needs its own database, API and website. **Never seed the production database: seeding deletes everything in it first.**
+
+1. **Database user.** In Atlas open **Database Access** and add a new user, for example `shareplate_demo_user`. Under **Specific Privileges** choose `readWrite` on the database `shareplate_demo` only. This user then cannot touch the real data, whatever goes wrong. The demo address is:
+   `mongodb+srv://shareplate_demo_user:PASSWORD@cluster.xxxxx.mongodb.net/shareplate_demo?retryWrites=true&w=majority`
+2. **Fill it.** Open a new PowerShell window on your computer:
+
+```powershell
+cd backend
+$env:MONGO_URI = "THE DEMO ADDRESS FROM STEP 1"
+$env:ALLOW_DEMO_SEED = "true"
+npm run seed:demo
+```
+
+   Close the window afterwards, so both settings are forgotten. Do not save them in `backend/.env`. On a hosted database the command refuses to run unless `ALLOW_DEMO_SEED` is `true` **and** the database name contains `demo`. Run it again whenever you want a fresh demo.
+3. **API.** In Render choose **New > Web Service** (not Blueprint) and pick the same repository. Root directory `backend`, build command `npm ci`, start command `npm start`, health check `/api/health`. Add the variables from step 6, with these differences:
+
+| Variable | Value for the demo |
+| --- | --- |
+| `MONGO_URI` | The demo address from step 1 |
+| `JWT_SECRET` | A new random value, never the production one |
+| `CLIENT_URL` | The demo website's address, from step 4 |
+
+4. **Website.** In Vercel import the repository a second time, with **Root Directory** `frontend`. Before deploying, add these variables. All three are needed, or the demo would talk to the real API:
+
+| Variable | Value |
+| --- | --- |
+| `VITE_DEMO_MODE` | `true` |
+| `VITE_API_BASE_URL` | `https://YOUR-DEMO-SERVICE.onrender.com` |
+| `VITE_SOCKET_URL` | The same address |
+
+Every page of the demo then carries a fixed "Demo data" banner. Never set `VITE_DEMO_MODE` on the real website.
+
+The demo logins are `donor@demo.in`, `ngo@demo.in`, `volunteer@demo.in` and `admin@demo.in`. Their password is in this public code, so anyone can log in, also as admin. Never enter real names, addresses or documents there. Render's free running hours are shared by all your services, so do not keep both awake all the time.
+
 ## Free-plan limits
 
 - **Render sleeps after 15 minutes without visitors.** The next visit takes up to a minute. While asleep, offer timers and event alerts do not run; they catch up when it wakes. To keep it awake, see [Keep the API awake](#keep-the-api-awake).
