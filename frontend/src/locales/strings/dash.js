@@ -1,0 +1,18 @@
+export default {
+  month: ['This month', 'इस महीने'],
+  meals: ['Meals', 'थालियाँ'],
+  kg: ['Food saved (kg)', 'बचाया खाना (किलो)'],
+  co2: ['CO₂e avoided (kg, estimate)', 'CO₂e की बचत (किलो, अनुमान)'],
+  rescues: ['Rescues', 'रेस्क्यू'],
+  trust: ['Trust score', 'भरोसा स्कोर'],
+  capacity: ['Capacity left today', 'आज बची क्षमता'],
+  ofDaily: ['of {{n}} meals', '{{n}} थालियों में से'],
+  daily: ['Meals per day, last 14 days', 'रोज़ की थालियाँ, पिछले 14 दिन'],
+  active: ['In progress', 'जारी'],
+  seeAll: ['See all', 'सभी देखें'],
+  table: ['Show as table', 'तालिका में देखें'],
+  day: ['Day', 'दिन'],
+  noData: ['Completed rescues will appear here.', 'पूरे हुए रेस्क्यू यहाँ दिखेंगे।'],
+  donorCta: ['Food left over?', 'खाना बच गया?'],
+  donorText: ['Post it now and a nearby NGO gets the offer at once.', 'अभी पोस्ट करें, पास के NGO को तुरंत ऑफ़र जाएगा।'],
+};

@@ -1,0 +1,132 @@
+# Deployment
+
+Everything here has a free plan. The API goes on Render and the website on Vercel. Follow the steps in order, because later steps need values from earlier ones.
+
+Keep all secrets in the Render dashboard. Never commit `backend/.env`.
+
+## Before you start: use new keys
+
+If a key was ever pasted into a chat, an email or a screenshot, create a new one and delete the old one. This applies to the MongoDB password, Cloudinary secret, Gemini key and JWT secret. Use a long random database password.
+
+## 1. GitHub
+
+Create an empty **private** repository, then run this in the project folder:
+
+```bash
+git remote add origin https://github.com/YOUR_NAME/shareplate.git
+git push -u origin main
+```
+
+Replace `main` if `git branch` shows another name.
+
+## 2. MongoDB Atlas (database)
+
+1. Create a free M0 cluster at https://cloud.mongodb.com. Mumbai (`ap-south-1`) or Singapore keeps it quick.
+2. **Database Access**: add a user with a long generated password.
+3. **Network Access**: add `0.0.0.0/0`. Render's free plan has no fixed IP address, so the password is what protects the database.
+4. **Connect > Drivers**: copy the address. Put the database name before the `?`:
+   `mongodb+srv://USER:PASSWORD@cluster.xxxxx.mongodb.net/shareplate_v2?retryWrites=true&w=majority`
+
+If the password contains characters such as `@` or `/`, URL-encode them.
+
+## 3. Cloudinary (photos and documents)
+
+At https://cloudinary.com open the dashboard and copy the **cloud name**, **API key** and **API secret**. Verification documents are stored as private files and admins open them with links that expire after 10 minutes.
+
+## 4. Email: Brevo or Resend
+
+The API uses HTTPS email services only, because Render's free plan blocks SMTP.
+
+**Brevo (default).** The free plan can email anyone.
+1. Create an account at https://www.brevo.com.
+2. **Senders**: add and confirm the address you will send from.
+3. **SMTP & API > API Keys**: create an API key. It starts with `xkeysib-`. An SMTP key will not work.
+4. **Security > Authorised IPs**: turn off blocking of unknown IP addresses. Render's address changes.
+
+**Resend.** Set `EMAIL_PROVIDER=resend` and `RESEND_API_KEY`. On the free plan, **Resend only delivers to the email address that owns the Resend account until you verify a domain.** Nobody else will receive codes before that.
+
+## 5. Google Gemini (AI, optional)
+
+Create a key at https://aistudio.google.com/apikey. Without it the app still works, using the built-in speech parser and prepared chat answers. Check Google's data terms for the free tier: it may use what you send to improve its products.
+
+## 6. Render (API)
+
+1. At https://dashboard.render.com choose **New > Blueprint** and pick your repository. Render reads `render.yaml`.
+2. Fill in the values it asks for:
+
+| Variable | Value |
+| --- | --- |
+| `CLIENT_URL` | Your Vercel address. Use `https://shareplate-v2.vercel.app` for now and correct it in step 8 |
+| `MONGO_URI` | From step 2 |
+| `BREVO_API_KEY` | From step 4 |
+| `EMAIL_FROM` | `SharePlate <you@yourdomain.com>`, the sender you confirmed |
+| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | From step 3 |
+| `GEMINI_API_KEY` | From step 5 |
+
+`JWT_SECRET` is generated for you. The other settings are in `render.yaml`.
+
+3. Wait for **Live**, then open `https://YOUR-SERVICE.onrender.com/api/health`. It should show `"status":"ok"` and `"db":"connected"`.
+
+If the service does not start, the log names every missing or wrong variable.
+
+## 7. Vercel (website)
+
+1. Open `frontend/.env.production` and set both values to your real Render address, without a trailing slash or `/api`. Commit and push.
+
+```
+VITE_API_BASE_URL=https://YOUR-SERVICE.onrender.com
+VITE_SOCKET_URL=https://YOUR-SERVICE.onrender.com
+```
+
+2. At https://vercel.com/new import the repository.
+3. Set **Root Directory** to `frontend`. Leave the other settings alone and deploy.
+
+`vercel.json` adds the page rewrites and security headers. If your API is not on `onrender.com`, also change `connect-src` in that file, or the browser will block every request.
+
+## 8. Connect the two
+
+In Render, set `CLIENT_URL` to the exact Vercel address, for example `https://shareplate-abc.vercel.app`. Several addresses can be separated by commas. Save, and Render restarts.
+
+To allow Vercel preview deployments, also set `VERCEL_PROJECT` (the project name) and `VERCEL_SCOPE` (your Vercel username or team).
+
+## 9. Create the admin
+
+Admins can only be created from the command line. On your own computer, put these in `backend/.env`, with `MONGO_URI` pointing at the Atlas database:
+
+```
+ADMIN_EMAIL=you@example.com
+ADMIN_PASSWORD=at-least-12-characters
+```
+
+Then run:
+
+```bash
+cd backend
+npm run admin:create
+```
+
+Delete both lines afterwards. Running it again with the same email resets the password.
+
+## 10. Check it works
+
+1. Register as a donor with an email address that is not yours. The code should arrive.
+2. Post a donation using a photo.
+3. Register an NGO and a volunteer, upload documents, and approve them as admin.
+4. Complete one rescue on two phones, and scan the QR code at pickup.
+5. Open the certificate's QR code.
+
+## Free-plan limits
+
+- **Render sleeps after 15 minutes without visitors.** The next visit takes up to a minute. While asleep, offer timers and event alerts do not run; they catch up when it wakes. A free monitor such as UptimeRobot that opens `/api/health` every 10 minutes keeps it awake.
+- **Run one API instance.** Timers and live updates assume a single server.
+- **OpenStreetMap's public tiles** are for light use. Switch to a tile provider if traffic grows, and add its address to `img-src` in `vercel.json`. Its borders also differ from official Survey of India maps; check this before a public launch in India.
+
+## Problems
+
+| What you see | Likely cause |
+| --- | --- |
+| "Cannot reach the server" on every page | `.env.production` has the wrong address, or `CLIENT_URL` does not match the website exactly |
+| Login works, then you are logged out on refresh | The browser blocks cross-site cookies. The app falls back to a token for that tab. Putting both on one domain (`app.example.com`, `api.example.com`) fixes it |
+| No code arrives | Read the Render log: the email provider's exact error is printed there |
+| `querySrv` or `authentication failed` at start | Atlas network access or the password in `MONGO_URI` |
+| AI always says it is unavailable | Look for `[gemini]` in the Render log. Models get retired: set `GEMINI_MODEL` to a current one |

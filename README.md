@@ -1,0 +1,154 @@
+# SharePlate
+
+An AI-powered food rescue platform for India, in English and Hindi. Restaurants, homes, hostels and weddings post surplus food. SharePlate offers it to the best-placed NGO, sends a verified volunteer, and proves every handover.
+
+![SharePlate landing page](docs/screenshots/landing.png)
+
+## Features
+
+**For donors**
+- **Snap-to-Donate**: take a photo and AI fills in the dish, servings, veg or non-veg, allergens and safe time. The AI estimate and the donor's final values are stored separately.
+- **Voice donation** in Hindi, English or a mix: "aaj 30 log ka khana bacha hai, dal chawal, 9 baje tak".
+- **Event surplus mode**: register a wedding in advance. Nearby NGOs and volunteers are alerted 2 hours before it ends.
+- **Surplus forecast**: "Expected surplus tomorrow: ~35 meals", from the donor's own history.
+
+**For NGOs and volunteers**
+- Timed offers ranked by distance, time left, capacity and trust, with the reasons shown.
+- A freshness countdown on every donation. Urgent food comes first and expired food closes itself.
+- Handover by one-time code or QR, with a photo each time.
+- **Hunger heatmap**: where NGOs can take more than is being donated, by area and time of day.
+- **Community fridges** as the fallback when no NGO is free.
+
+**For everyone**
+- **Live Rescue Map**, public and anonymised (places rounded to about 500 m).
+- **Impact wallet**: meals, kg, CO₂e and water (marked as estimates), badges, and certificates as PNG or PDF. The QR code on each one opens a public page that checks it.
+- **Trust score** that explains every change.
+- Monthly leaderboard, role-aware AI assistant, live notifications, light and dark themes.
+
+**For admins**: verification queue, users, complaints, volunteer reassignment, fridges, matching settings, CSV reports and an audit log.
+
+## What makes SharePlate different
+
+1. **Posting takes seconds.** A photo or one spoken Hinglish sentence fills the form.
+2. **Nothing depends on one person saying yes.** Every offer has a timer and moves on by itself, ending at a community fridge if needed.
+3. **Proof, not promises.** Code, photo and location are recorded at each handover, and certificates can be checked by anyone.
+4. **It plans ahead.** Events, forecasts and the heatmap act before food goes to waste.
+5. **It keeps working without AI.** If Gemini is slow or down, speech falls back to a built-in Hindi/English parser and chat to prepared answers.
+6. **Privacy by default.** Addresses and phone numbers appear only to people on the same rescue. The AI never receives account names, phones or addresses.
+
+## Screenshots
+
+| Live map | Impact wallet |
+| --- | --- |
+| ![Live map](docs/screenshots/map.png) | ![Impact wallet](docs/screenshots/impact.png) |
+
+| Hunger heatmap | Certificate |
+| --- | --- |
+| ![Heatmap](docs/screenshots/heatmap.png) | ![Certificate](docs/screenshots/certificate.png) |
+
+Screenshots use demo data.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph Browser
+    UI[React app on Vercel]
+  end
+  subgraph Render
+    API[Express API]
+    IO[Socket.IO]
+    JOB[Sweeper, every 20 s:<br/>expiry, offer timers, event alerts]
+  end
+  UI -- HTTPS + cookie --> API
+  UI <-- live updates --> IO
+  API --> DB[(MongoDB Atlas)]
+  JOB --> DB
+  API --> IO
+  JOB --> IO
+  API -- photos, documents --> CL[Cloudinary]
+  API -- photo, voice, chat --> GM[Google Gemini]
+  API -- login codes --> EM[Brevo or Resend]
+  UI -- tiles --> OSM[OpenStreetMap]
+```
+
+How a rescue moves:
+
+```mermaid
+stateDiagram-v2
+  [*] --> posted
+  posted --> matched: offer sent to best NGO
+  matched --> posted: declined or timed out
+  matched --> accepted: NGO accepts
+  posted --> accepted: no NGO, fridge fallback
+  accepted --> volunteer_assigned: volunteer accepts
+  volunteer_assigned --> accepted: volunteer drops out
+  volunteer_assigned --> picked_up: code + photo
+  picked_up --> delivered: code + photo
+  delivered --> completed: NGO confirms
+  completed --> [*]
+  posted --> expired: time runs out
+  posted --> cancelled
+```
+
+| Part | Built with |
+| --- | --- |
+| Frontend | React 19, Vite 7, Tailwind 4, TanStack Query, Framer Motion, GSAP, React Three Fiber, Leaflet, Recharts |
+| Backend | Node 22, Express 5, MongoDB (Mongoose 9), Socket.IO, Zod |
+
+```
+backend/src/modules/<feature>/   routes, service and schema of one feature
+backend/src/jobs/sweeper.js      timed work
+backend/tests/                   API tests
+frontend/src/pages/              one file per screen
+frontend/src/features/           feature components
+frontend/src/locales/strings/    every text, written once as [English, Hindi]
+```
+
+## Run locally
+
+You need Node.js 22 or newer. Use two terminals.
+
+**Quickest: demo data, no accounts needed.** Uses a throwaway database on your computer. The first start downloads MongoDB, which is about 880 MB.
+
+```bash
+cd backend
+npm install
+cp .env.example .env
+# put any 32+ random characters after JWT_SECRET= in .env
+npm run dev:local
+```
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open http://localhost:5173. Every demo account uses the password `Demo@12345`:
+
+| Role | Email |
+| --- | --- |
+| Donor | donor@demo.in |
+| NGO | ngo@demo.in |
+| Volunteer | volunteer@demo.in |
+| Admin | admin@demo.in |
+| NGO waiting for verification | newngo@demo.in |
+
+**With your own database:** fill in `backend/.env` and use `npm run dev` instead of `npm run dev:local`. Without an email key, login codes are printed in the backend terminal.
+
+| Command (in `backend`) | What it does |
+| --- | --- |
+| `npm test` | Runs the API tests on a throwaway database |
+| `npm run admin:create` | Creates the admin, or resets the password. Needs `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env` |
+| `npm run seed:demo` | Adds demo data. Only runs on a local database and refuses Atlas |
+
+`npm test` and `npm run build` also work in `frontend`.
+
+**Windows Smart App Control** blocks unsigned native files, which breaks the newest Vite (8) and the normal Rollup. This project therefore uses Vite 7 with the WebAssembly build of Rollup, set under `overrides` in `frontend/package.json`.
+
+## Documentation
+
+- [Deployment, step by step](docs/DEPLOYMENT.md)
+- [API reference](docs/API.md)
+- [Two-minute demo script](docs/DEMO.md)

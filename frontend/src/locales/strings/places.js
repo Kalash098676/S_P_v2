@@ -1,0 +1,28 @@
+export default {
+  events: {
+    title: ['Events', 'कार्यक्रम'],
+    text: ['Add a wedding or function ahead of time. Nearby NGOs and volunteers are alerted 2 hours before it ends.', 'शादी या समारोह पहले से जोड़ें। ख़त्म होने से 2 घंटे पहले पास के NGO और स्वयंसेवकों को सूचना जाती है।'],
+    add: ['Add event', 'कार्यक्रम जोड़ें'], edit: ['Edit', 'बदलें'],
+    name: ['Event name', 'कार्यक्रम का नाम'], type: ['Type', 'प्रकार'], guests: ['Expected guests', 'कितने मेहमान'], starts: ['Starts', 'शुरू'], ends: ['Ends', 'ख़त्म'], food: ['Food', 'खाना'], address: ['Address', 'पता'],
+    types: { wedding: ['Wedding', 'शादी'], function: ['Family function', 'पारिवारिक समारोह'], corporate: ['Office event', 'ऑफ़िस कार्यक्रम'], festival: ['Festival or puja', 'त्योहार या पूजा'], other: ['Other', 'अन्य'] },
+    status: { scheduled: ['Scheduled', 'तय'], alerted: ['Helpers alerted', 'सूचना भेजी'], donated: ['Food posted', 'खाना पोस्ट हुआ'], closed: ['Finished', 'समाप्त'], cancelled: ['Cancelled', 'रद्द'] },
+    people: ['{{n}} guests', '{{n}} मेहमान'],
+    alerted_one: ['{{count}} helper nearby is ready', 'पास का {{count}} साथी तैयार है'], alerted_other: ['{{count}} helpers nearby are ready', 'पास के {{count}} साथी तैयार हैं'],
+    donate: ['Post the surplus', 'बचा खाना पोस्ट करें'], see: ['See donation', 'दान देखें'],
+    empty: ['No events yet', 'अभी कोई कार्यक्रम नहीं'],
+    emptyText: ['Planning something big? Add it now and leftovers will have a home.', 'कुछ बड़ा कर रहे हैं? अभी जोड़ें, बचा खाना सही जगह पहुँचेगा।'],
+    from: ['From your event “{{name}}”', 'आपके कार्यक्रम “{{name}}” से'],
+  },
+  fridges: {
+    title: ['Community fridges', 'सामुदायिक फ्रिज'],
+    text: ['When no NGO is free, food goes to the nearest fridge. Anyone in need can take from it.', 'कोई NGO न मिले तो खाना सबसे पास के फ्रिज में जाता है। ज़रूरतमंद कोई भी ले सकता है।'],
+    status: { stocked: ['Stocked', 'भरा हुआ'], low: ['Running low', 'कम बचा है'], empty: ['Empty', 'खाली'], out_of_service: ['Not working', 'बंद है'] },
+    updated: ['Updated {{when}}', '{{when}} अपडेट'], never: ['No updates yet', 'अभी कोई अपडेट नहीं'],
+    update: ['Update', 'अपडेट करें'], how: ['How does it look?', 'कैसा है?'], photo: ['Photo of the fridge', 'फ्रिज की फ़ोटो'], save: ['Save update', 'अपडेट सहेजें'],
+    thanks: ['Thanks, the map is updated', 'धन्यवाद, मैप अपडेट हो गया'],
+    directions: ['Directions', 'रास्ता'],
+    none: ['No fridges listed yet', 'अभी कोई फ्रिज नहीं'],
+    add: ['Add fridge', 'फ्रिज जोड़ें'], name: ['Name', 'नाम'], address: ['Address', 'पता'],
+    hide: ['Remove from map', 'मैप से हटाएँ'], showAgain: ['Put back on map', 'मैप पर वापस लाएँ'], hidden: ['Not on map', 'मैप पर नहीं'],
+  },
+};

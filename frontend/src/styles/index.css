@@ -1,0 +1,160 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter/index.css';
+@import '@fontsource-variable/plus-jakarta-sans/index.css';
+@import '@fontsource-variable/noto-sans-devanagari/index.css';
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/* ---- Design tokens: Tailwind 4 reads these instead of a JS config ---- */
+:root {
+  color-scheme: light;
+  --c-bg: #fafaf5;
+  --c-surface: #ffffff;
+  --c-raised: #f1f3ea;
+  --c-ink: #14211a;
+  --c-muted: #55645b;
+  --c-line: #dfe5da;
+  --c-primary: #12703f;
+  --c-on-primary: #ffffff;
+  --c-soft: #e3f1e7;
+  --c-accent: #f5a623;
+  --c-accent-ink: #8a4b00;
+  --c-accent-soft: #fdf0d6;
+  --c-danger: #c2341d;
+  --c-danger-soft: #fbe7e2;
+  --c-glass: rgb(255 255 255 / 0.68);
+  --c-aurora-1: #bfe8cd;
+  --c-aurora-2: #fbe0a8;
+  --c-aurora-3: #d9efc4;
+  --c-need: #2374b8;
+  --c-spare: #d97706;
+  --c-even: #8a938d;
+  --shadow-tint: 20 60 38;
+}
+[data-theme='dark'] {
+  color-scheme: dark;
+  --c-bg: #0b1410;
+  --c-surface: #13201a;
+  --c-raised: #1b2b23;
+  --c-ink: #ecf3ee;
+  --c-muted: #a3b5aa;
+  --c-line: #26382e;
+  --c-primary: #4cc98a;
+  --c-on-primary: #06150d;
+  --c-soft: #16342a;
+  --c-accent: #ffbe4d;
+  --c-accent-ink: #ffca6e;
+  --c-accent-soft: #37290e;
+  --c-danger: #ff8a73;
+  --c-danger-soft: #3b1c16;
+  --c-glass: rgb(19 32 26 / 0.66);
+  --c-aurora-1: #0f4a30;
+  --c-aurora-2: #4a340b;
+  --c-aurora-3: #143d2f;
+  --c-need: #3987e5;
+  --c-spare: #d97706;
+  --c-even: #8a938d;
+  --shadow-tint: 0 0 0;
+}
+@theme inline {
+  --color-bg: var(--c-bg);
+  --color-surface: var(--c-surface);
+  --color-raised: var(--c-raised);
+  --color-ink: var(--c-ink);
+  --color-muted: var(--c-muted);
+  --color-line: var(--c-line);
+  --color-primary: var(--c-primary);
+  --color-on-primary: var(--c-on-primary);
+  --color-soft: var(--c-soft);
+  --color-accent: var(--c-accent);
+  --color-accent-ink: var(--c-accent-ink);
+  --color-accent-soft: var(--c-accent-soft);
+  --color-danger: var(--c-danger);
+  --color-danger-soft: var(--c-danger-soft);
+  --color-glass: var(--c-glass);
+  --font-sans: 'Inter Variable', 'Noto Sans Devanagari Variable', system-ui, sans-serif;
+  --font-display: 'Plus Jakarta Sans Variable', 'Noto Sans Devanagari Variable', system-ui, sans-serif;
+  --radius-control: 12px;
+  --radius-card: 20px;
+  --shadow-card: 0 1px 2px rgb(var(--shadow-tint) / 0.05), 0 8px 24px -12px rgb(var(--shadow-tint) / 0.18);
+  --shadow-float: 0 2px 4px rgb(var(--shadow-tint) / 0.06), 0 24px 48px -20px rgb(var(--shadow-tint) / 0.32);
+}
+
+@layer base {
+  * { border-color: var(--c-line); }
+  html { scroll-padding-top: 6rem; -webkit-text-size-adjust: 100%; }
+  body { background: var(--c-bg); color: var(--c-ink); font-family: var(--font-sans); line-height: 1.6; overflow-x: clip; }
+  h1, h2, h3, h4 { font-family: var(--font-display); line-height: 1.15; letter-spacing: -0.02em; text-wrap: balance; }
+  /* Devanagari vowel signs need more room than Latin display type. */
+  :lang(hi) :is(h1, h2, h3, h4), h1:lang(hi), h2:lang(hi), h3:lang(hi) { line-height: 1.35; letter-spacing: 0; }
+  p { text-wrap: pretty; }
+  button, [role='button'], summary { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--c-accent); outline-offset: 2px; border-radius: 6px; }
+  ::selection { background: var(--c-accent); color: #14211a; }
+}
+
+@utility glass {
+  background: var(--c-glass);
+  backdrop-filter: blur(18px) saturate(1.4);
+  border: 1px solid color-mix(in srgb, var(--c-line) 70%, transparent);
+}
+@utility container-page {
+  width: 100%;
+  max-width: 76rem;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+  @media (width >= 48rem) { padding-inline: 2rem; }
+}
+@utility tabular { font-variant-numeric: tabular-nums; }
+@utility no-scrollbar { scrollbar-width: none; &::-webkit-scrollbar { display: none; } }
+
+/* ---- Aurora: three soft gradients that drift using transform only.
+   Gradients look the same as blurred shapes and cost far less to paint. ---- */
+.aurora { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: -1; }
+.aurora-soft { mask-image: linear-gradient(transparent, black 25% 75%, transparent); }
+.aurora i { position: absolute; opacity: 0.85; }
+.aurora i:nth-child(1) { width: 66rem; height: 52rem; top: -23rem; right: -18rem; background: radial-gradient(closest-side, var(--c-aurora-1) 25%, transparent); animation: drift 26s ease-in-out infinite alternate; }
+.aurora i:nth-child(2) { width: 48rem; height: 40rem; top: 6rem; right: 9rem; background: radial-gradient(closest-side, var(--c-aurora-2) 15%, transparent); opacity: 0.6; animation: drift 32s ease-in-out infinite alternate-reverse; }
+.aurora i:nth-child(3) { width: 58rem; height: 46rem; top: -5rem; left: -28rem; background: radial-gradient(closest-side, var(--c-aurora-3) 20%, transparent); animation: drift 38s ease-in-out infinite alternate; }
+.grain::after {
+  content: ''; position: absolute; inset: 0; opacity: 0.05; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+[data-theme='dark'] .grain::after { mix-blend-mode: overlay; opacity: 0.14; }
+@media (width < 48rem) { .aurora i { animation: none !important; } .grain::after { content: none; } }
+@keyframes drift { to { transform: translate3d(-5rem, 3rem, 0) scale(1.12); } }
+
+.marquee { display: flex; width: max-content; animation: marquee 45s linear infinite; }
+.marquee-wrap:hover .marquee, .marquee-wrap:focus-within .marquee { animation-play-state: paused; }
+@keyframes marquee { to { transform: translate3d(-50%, 0, 0); } }
+
+.skeleton { position: relative; overflow: hidden; background: var(--c-raised); }
+.skeleton::after {
+  content: ''; position: absolute; inset: 0; transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--c-surface) 70%, transparent), transparent);
+  animation: shimmer 1.6s infinite;
+}
+@keyframes shimmer { to { transform: translateX(100%); } }
+
+/* ---- Map markers ---- */
+.sp-marker { display: grid; place-items: center; }
+.sp-marker b { display: block; width: 16px; height: 16px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 2px 8px rgb(0 0 0 / 0.35); }
+.sp-marker.urgent::before { content: ''; position: absolute; width: 16px; height: 16px; border-radius: 50%; background: currentColor; animation: pulse-ring 1.8s ease-out infinite; }
+@keyframes pulse-ring { from { transform: scale(1); opacity: 0.6; } to { transform: scale(3.4); opacity: 0; } }
+.leaflet-container { font: inherit; background: var(--c-raised); z-index: 0; }
+.leaflet-popup-content-wrapper, .leaflet-popup-tip { background: var(--c-surface); color: var(--c-ink); }
+.leaflet-popup-content-wrapper { border-radius: 14px; }
+.leaflet-tooltip { background: var(--c-surface); color: var(--c-ink); border-color: var(--c-line); border-radius: 10px; padding: 8px 11px; }
+[data-theme='dark'] .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.88) saturate(0.6); }
+
+/* Theme switch cross-fades the whole page as one layer. */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 280ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  .marquee { animation: none; flex-wrap: wrap; width: auto; justify-content: center; }
+  .marquee [aria-hidden='true'] { display: none; }
+}
+
+.route-live { stroke-dasharray: 14 10; animation: route 1.2s linear infinite; }
+@keyframes route { to { stroke-dashoffset: -24; } }

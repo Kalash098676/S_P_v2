@@ -1,0 +1,56 @@
+import { after, before, test } from 'node:test';
+import assert from 'node:assert/strict';
+import { api, startDb, stopDb } from './helpers.js';
+
+const { parseEnv } = await import('../src/config/env.js');
+const { buildOriginCheck } = await import('../src/config/cors.js');
+const { isHostedUri } = await import('../src/config/db.js');
+const { stripOperators } = await import('../src/middleware/sanitize.js');
+
+before(startDb);
+after(stopDb);
+
+test('health reports database state', async () => {
+  const res = await api().get('/api/health').expect(200);
+  assert.equal(res.body.status, 'ok');
+  assert.equal(res.body.db, 'connected');
+});
+
+test('public stats start at real zeros', async () => {
+  const res = await api().get('/api/public/stats').expect(200);
+  assert.equal(res.body.today.meals, 0);
+  assert.equal(res.body.activeRescues, 0);
+});
+
+test('CORS: allowed origin gets credentials, blocked origin gets 403 JSON', async () => {
+  const ok = await api().get('/api/public/stats').set('Origin', 'https://shareplate-v2.vercel.app').expect(200);
+  assert.equal(ok.headers['access-control-allow-origin'], 'https://shareplate-v2.vercel.app');
+  assert.equal(ok.headers['access-control-allow-credentials'], 'true');
+  const bad = await api().get('/api/public/stats').set('Origin', 'https://evil.example').expect(403);
+  assert.equal(bad.body.error.code, 'CORS_BLOCKED');
+  await api().options('/api/public/stats').set('Origin', 'https://evil.example').set('Access-Control-Request-Method', 'POST').expect(403);
+});
+
+test('CORS: preview URLs need both project and scope', () => {
+  const check = buildOriginCheck({ CLIENT_URL: 'https://a.com/', VERCEL_PROJECT: 'plate', VERCEL_SCOPE: 'me' });
+  assert.equal(check('https://a.com'), true);
+  assert.equal(check('https://plate-git-main-me.vercel.app'), true);
+  assert.equal(check('https://plate-evil.vercel.app'), false);
+  assert.equal(check('https://plate-x-me.vercel.app.evil.com'), false);
+});
+
+test('env validation names the missing variable', () => {
+  const base = { CLIENT_URL: 'x', JWT_SECRET: 'a'.repeat(32) };
+  assert.throws(() => parseEnv(base), /MONGO_URI/);
+  assert.throws(() => parseEnv({ ...base, MONGO_URI: 'mongodb://x', NODE_ENV: 'production' }), /BREVO_API_KEY/);
+});
+
+test('hosted database URIs are recognised', () => {
+  assert.equal(isHostedUri('mongodb+srv://u:p@c.mongodb.net/x'), true);
+  assert.equal(isHostedUri('mongodb://u:p@shard-0.mongodb.net:27017/x'), true);
+  assert.equal(isHostedUri('mongodb://127.0.0.1:27017/x'), false);
+});
+
+test('operator keys are stripped at any depth', () => {
+  assert.deepEqual(stripOperators({ a: { $gt: 1, b: [{ $ne: 2, c: 3 }] }, 'x.y': 1 }), { a: { b: [{ c: 3 }] } });
+});
