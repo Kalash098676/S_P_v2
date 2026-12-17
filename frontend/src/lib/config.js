@@ -1,4 +1,4 @@
-const HOSTED = 'https://shareplate-v2-api.onrender.com';
+const HOSTED = 'https://s-p-v2.onrender.com';
 const LOCAL = 'http://localhost:5000';
 
 /** A production build never falls back to localhost, even with no env file. */
