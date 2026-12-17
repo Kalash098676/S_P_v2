@@ -12,7 +12,7 @@ The password is `Demo@12345`. Keep a food photo ready. Allow location and the mi
 
 | Time | Do | Say |
 | --- | --- | --- |
-| 0:00 | Landing page, globe turning | "Good food gets thrown away every night, close to people who need it. SharePlate moves it in time." |
+| 0:00 | Landing page, the delivery story playing | "Good food gets thrown away every night, close to people who need it. SharePlate moves it in time." |
 | 0:10 | **Snap-to-Donate.** A: choose the food photo | "One photo. AI reads the dish, veg or non-veg, allergens and how long it is safe." |
 | 0:25 | **Voice.** A: Say it. "Aaj 30 log ka khana bacha hai, dal chawal, 9 baje tak" | "Or just say it, in Hinglish. The donor always checks before posting." Press Post. |
 | 0:40 | **Matching and freshness.** B: the offer appears with its timer and score | "The best NGO is picked by distance, time, capacity and trust, and it can see why. If it does not answer, the next one is asked." Accept. |

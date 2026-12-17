@@ -27,7 +27,7 @@ Base path: `/api`. Bodies and answers are JSON unless noted. Times are ISO 8601.
 | --- | --- | --- |
 | `GET /health` | Public | `{ status, db, uptime }` |
 | `GET /public/stats` | Public | Meals today, active rescues and totals |
-| `GET /public/live-points` | Public | Rounded places of active donations for the globe |
+| `GET /public/live-points` | Public | Rounded places of active donations for the landing page |
 | `GET /public/map` | Public | `{ donations, ngos, fridges }`. No donation ids, people or addresses |
 | `GET /public/leaderboard?role=donor\|ngo\|volunteer` | Public | Top 10 this month |
 | `GET /public/certificates/:id` | Public | Checks a certificate such as `SP-0123456789AB` |

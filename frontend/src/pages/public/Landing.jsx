@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button.jsx';
 import { Skeleton } from '@/components/ui/card.jsx';
 import { NumberTicker } from '@/components/motion/index.jsx';
-import { HeroGlobe } from '@/components/three/HeroGlobe.jsx';
+import { RescueRide } from '@/features/landing/RescueRide.jsx';
 import { api } from '@/lib/api.js';
 import { prefersReducedMotion } from '@/lib/device.js';
 
@@ -23,7 +23,7 @@ function useLenis() {
   }, []);
 }
 
-function Hero({ points, active }) {
+function Hero({ active }) {
   const { t } = useTranslation();
   return (
     <section className="relative -mt-19 overflow-hidden pt-19">
@@ -41,10 +41,10 @@ function Hero({ points, active }) {
             <Button asChild variant="outline" size="lg"><Link to="/register?role=volunteer">{t('landing.hero.volunteer')}</Link></Button>
           </div>
         </div>
-        <div className="relative mx-auto w-full max-w-[25rem] lg:max-w-none">
-          <HeroGlobe points={points} alt={t('landing.hero.globeAlt')} />
+        <div className="relative mx-auto w-full max-w-[32rem] lg:max-w-none">
+          <RescueRide />
           {active !== undefined && (
-            <p className="glass absolute bottom-[6%] left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full px-4 py-2 text-sm font-medium whitespace-nowrap shadow-card">
+            <p className="absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full px-4 py-2 text-sm font-medium whitespace-nowrap bg-surface shadow-card">
               <span className={`size-2 rounded-full ${active ? 'bg-accent' : 'bg-muted'}`} />
               {t(active ? 'landing.hero.live' : 'landing.hero.live_zero', { count: active })}
             </p>
@@ -96,7 +96,7 @@ export default function Landing() {
   const space = <div className="min-h-screen" />;
   return (
     <>
-      <Hero points={list} active={stats.data?.activeRescues} />
+      <Hero active={stats.data?.activeRescues} />
       <Stats query={stats} />
       {ready ? <Suspense fallback={space}><Below points={list} /></Suspense> : space}
     </>

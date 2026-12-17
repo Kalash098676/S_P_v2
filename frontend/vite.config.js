@@ -10,9 +10,8 @@ export default defineConfig({
   // Pre-bundle packages that are only imported on demand, so the dev server
   // does not reload the page the first time each one is used.
   optimizeDeps: {
-    include: ['gsap', 'gsap/ScrollTrigger', 'lenis', 'three', '@react-three/fiber', '@react-three/postprocessing', 'leaflet', 'react-leaflet', 'recharts', 'canvas-confetti', 'qrcode', 'jsqr', 'socket.io-client', 'lottie-web/build/player/lottie_light'],
+    include: ['gsap', 'gsap/ScrollTrigger', 'lenis', 'leaflet', 'react-leaflet', 'recharts', 'canvas-confetti', 'qrcode', 'jsqr', 'socket.io-client', 'lottie-web/build/player/lottie_light'],
   },
-  // three.js is only fetched by capable desktop browsers, after first paint.
   build: {
     chunkSizeWarningLimit: 1200,
     rollupOptions: {

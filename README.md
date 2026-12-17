@@ -93,7 +93,7 @@ stateDiagram-v2
 
 | Part | Built with |
 | --- | --- |
-| Frontend | React 19, Vite 7, Tailwind 4, TanStack Query, Framer Motion, GSAP, React Three Fiber, Leaflet, Recharts |
+| Frontend | React 19, Vite 7, Tailwind 4, TanStack Query, Framer Motion, GSAP, Leaflet, Recharts |
 | Backend | Node 22, Express 5, MongoDB (Mongoose 9), Socket.IO, Zod |
 
 ```
