@@ -19,3 +19,8 @@ export const CONTACT_EMAIL = import.meta.env.VITE_CONTACT_EMAIL?.trim() || '';
 export const GITHUB_URL = import.meta.env.VITE_GITHUB_URL || 'https://github.com/Kalash098676/S_P_v2';
 /** Free from carto.com/basemaps/apikey. It is visible in the browser, so restrict it to your website there. */
 export const CARTO_KEY = import.meta.env.VITE_CARTO_KEY || '';
+
+export const DEMO_ADMIN = {
+  email: import.meta.env.VITE_DEMO_ADMIN_EMAIL?.trim() || '',
+  password: import.meta.env.VITE_DEMO_ADMIN_PASSWORD?.trim() || '',
+};
