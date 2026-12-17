@@ -45,6 +45,15 @@ test('env validation names the missing variable', () => {
   assert.throws(() => parseEnv({ ...base, MONGO_URI: 'mongodb://x', NODE_ENV: 'production' }), /BREVO_API_KEY/);
 });
 
+test('on Render the API always runs in production and accepts the website', () => {
+  const copied = { NODE_ENV: 'development', CLIENT_URL: 'http://localhost:5173, https://my.domain', JWT_SECRET: 'a'.repeat(32), MONGO_URI: 'mongodb://x', BREVO_API_KEY: 'k', CLOUDINARY_CLOUD_NAME: 'c', CLOUDINARY_API_KEY: 'k', CLOUDINARY_API_SECRET: 's' };
+  const env = parseEnv({ ...copied, RENDER: 'true' });
+  assert.equal(env.isProd, true);
+  const check = buildOriginCheck(env);
+  assert.deepEqual(['https://s-p-v2.vercel.app', 'https://my.domain', 'http://localhost:5173'].map(check), [true, true, false]);
+  assert.equal(parseEnv(copied).isProd, false);
+});
+
 test('hosted database URIs are recognised', () => {
   assert.equal(isHostedUri('mongodb+srv://u:p@c.mongodb.net/x'), true);
   assert.equal(isHostedUri('mongodb://u:p@shard-0.mongodb.net:27017/x'), true);

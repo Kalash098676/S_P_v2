@@ -27,8 +27,18 @@ const schema = z.object({
   GEMINI_FALLBACK_MODEL: z.string().default('gemini-3.1-flash-lite'),
 });
 
+/** The website that the API on Render serves. CLIENT_URL can add more addresses. */
+const SITE = 'https://s-p-v2.vercel.app';
+
+/** Render always runs in production, even if a local .env was copied into its settings. */
+function forHost(source) {
+  if (source.RENDER !== 'true') return source;
+  const extra = (source.CLIENT_URL ?? '').split(',').map((u) => u.trim()).filter((u) => u && !/\/\/(localhost|127\.0\.0\.1)/.test(u));
+  return { ...source, NODE_ENV: 'production', CLIENT_URL: [SITE, ...extra].join(',') };
+}
+
 export function parseEnv(source) {
-  const result = schema.safeParse(source);
+  const result = schema.safeParse(forHost(source));
   if (!result.success) {
     const lines = result.error.issues.map((i) => `  - ${i.path.join('.')}: ${i.message}`);
     throw new Error(`Invalid environment configuration:\n${lines.join('\n')}\nSee backend/.env.example for every variable.`);
