@@ -63,7 +63,7 @@ export function PublicLayout() {
           <div className="max-w-sm"><Logo /><p className="mt-3 text-sm text-muted">{t('landing.footer.text')}</p></div>
           <nav aria-label={t('landing.footer.nav')} className="-mx-3 flex flex-wrap md:max-w-md">
             {[...LINKS, ['/privacy', 'privacy'], ['/terms', 'terms']].map(([to, k]) => <Link key={to} to={to} className={footLink}>{t(`nav.${k}`)}</Link>)}
-            <a href={`mailto:${CONTACT_EMAIL}`} className={footLink}><Mail className="size-4" />{t('landing.footer.contact')}: {CONTACT_EMAIL}</a>
+            {CONTACT_EMAIL && <a href={`mailto:${CONTACT_EMAIL}`} className={footLink}><Mail className="size-4" />{t('landing.footer.contact')}: {CONTACT_EMAIL}</a>}
             <a href={GITHUB_URL} target="_blank" rel="noreferrer" className={footLink}><CodeXml className="size-4" />{t('landing.footer.code')}</a>
           </nav>
         </div>
