@@ -1,28 +1,32 @@
 import { useState } from 'react';
+import { Link } from 'react-router';
 import { motion } from 'framer-motion';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button.jsx';
 import { EmptyState } from '@/components/ui/empty.jsx';
 import { QueryState } from '@/components/ui/states.jsx';
 import { Tabs } from '@/components/ui/tabs.jsx';
 import { PageTitle } from '@/components/layout/PageTitle.jsx';
 import { ease, NumberTicker, stagger, staggerItem } from '@/components/motion/index.jsx';
 import { api } from '@/lib/api.js';
+import { publicQuery } from '@/lib/publicQuery.js';
 import { cn, formatNumber } from '@/lib/utils.js';
 
+const CTA = { donor: 'donate', ngo: 'ngo', volunteer: 'volunteer' };
 const HEIGHT = { 1: 'h-40 sm:h-48', 2: 'h-30 sm:h-36', 3: 'h-24 sm:h-28' };
 
 export default function Leaderboard() {
   const { t, i18n } = useTranslation();
   const [role, setRole] = useState('donor');
-  const q = useQuery({ queryKey: ['leaderboard', role], queryFn: () => api.get(`/public/leaderboard?role=${role}`) });
+  const q = useQuery({ queryKey: ['leaderboard', role], queryFn: () => api.get(`/public/leaderboard?role=${role}`), ...publicQuery });
   return (
     <div className="container-page max-w-3xl pt-10">
       <PageTitle title={t('map.board.title')}>{t('map.board.text')}</PageTitle>
       <div className="mt-5"><Tabs label={t('map.board.title')} value={role} onChange={setRole} tabs={['donor', 'ngo', 'volunteer'].map((r) => [r, t(`map.board.${r}`)])}>
         <QueryState query={q}>
           {({ rows }) => {
-            if (!rows.length) return <EmptyState title={t('map.board.empty')}>{t('map.board.emptyText')}</EmptyState>;
+            if (!rows.length) return <EmptyState title={t('map.board.empty')} action={<Button asChild variant="accent"><Link to={`/register?role=${role}`}>{t(`landing.hero.${CTA[role]}`)}</Link></Button>}>{t('map.board.emptyText')}</EmptyState>;
             const podium = rows.length >= 3 ? [2, 1, 3] : [];
             return (
               <div key={role}>

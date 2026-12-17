@@ -10,7 +10,7 @@ export function Toggles() {
   return (
     <>
       <Button variant="ghost" size="sm" className="h-11" onClick={() => i18n.changeLanguage(hindi ? 'en' : 'hi')} aria-label={t('common.language')}>
-        <Languages />{/* System font: one label should not download the Hindi web font. */}
+        <Languages />{/* System font: the Hindi font may not be loaded yet. */}
         <span lang={hindi ? 'en' : 'hi'} className="font-[system-ui]">{hindi ? 'EN' : 'हिं'}</span>
       </Button>
       <Button variant="ghost" size="icon" onClick={toggle} aria-label={t(theme === 'dark' ? 'common.toLight' : 'common.toDark')}>

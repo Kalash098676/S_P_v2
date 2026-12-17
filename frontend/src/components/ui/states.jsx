@@ -22,7 +22,12 @@ export function ErrorState({ error, onRetry }) {
 export function QueryState({ query, skeleton, children }) {
   if (query.data !== undefined) return children(query.data);
   if (query.isError) return <ErrorState error={query.error} onRetry={query.refetch} />;
-  return skeleton ?? <div className="grid gap-3"><Skeleton className="h-28" /><Skeleton className="h-28" /><Skeleton className="h-28" /></div>;
+  return (
+    <>
+      {query.failureCount > 0 && <p role="status" className="mb-3 text-sm text-muted">{i18n.t('common.connecting')}</p>}
+      {skeleton ?? <div className="grid gap-3"><Skeleton className="h-28" /><Skeleton className="h-28" /><Skeleton className="h-28" /></div>}
+    </>
+  );
 }
 
 export class ErrorBoundary extends Component {

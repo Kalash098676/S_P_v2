@@ -117,9 +117,18 @@ Delete both lines afterwards. Running it again with the same email resets the pa
 
 ## Free-plan limits
 
-- **Render sleeps after 15 minutes without visitors.** The next visit takes up to a minute. While asleep, offer timers and event alerts do not run; they catch up when it wakes. A free monitor such as UptimeRobot that opens `/api/health` every 10 minutes keeps it awake.
+- **Render sleeps after 15 minutes without visitors.** The next visit takes up to a minute. While asleep, offer timers and event alerts do not run; they catch up when it wakes. To keep it awake, see [Keep the API awake](#keep-the-api-awake).
 - **Run one API instance.** Timers and live updates assume a single server.
-- **OpenStreetMap's public tiles** are for light use. Switch to a tile provider if traffic grows, and add its address to `img-src` in `vercel.json`. Its borders also differ from official Survey of India maps; check this before a public launch in India.
+- **OpenStreetMap's public tiles** are for light use. For nicer maps with a real dark style, get a free key at https://carto.com/basemaps/apikey, restrict it to your website's address, and add it in Vercel as `VITE_CARTO_KEY`, then redeploy. CARTO's free limit is 5 million requests a month for non-commercial use and 1 million for commercial use. Neither map's borders match official Survey of India maps; check this before a public launch in India.
+
+### Keep the API awake
+
+Use a free uptime pinger to open `https://YOUR-SERVICE.onrender.com/api/health` every 10 minutes:
+
+- **UptimeRobot** (https://uptimerobot.com): New monitor, type HTTP(s), interval 10 minutes.
+- **cron-job.org** (https://cron-job.org): Create cronjob, every 10 minutes.
+
+`/api/health` answers quickly, needs no login and works from any address. Render's free plan has a monthly limit of running hours, which covers about one service that never sleeps.
 
 ## Problems
 

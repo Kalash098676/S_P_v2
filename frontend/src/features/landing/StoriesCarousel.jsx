@@ -1,56 +1,69 @@
 import { useEffect, useRef, useState } from 'react';
-import { motion, useMotionValue, animate, useReducedMotion } from 'framer-motion';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { Badge } from '@/components/ui/card.jsx';
 import { Button } from '@/components/ui/button.jsx';
+import { prefersReducedMotion } from '@/lib/device.js';
+import { cn } from '@/lib/utils.js';
 
-const KEYS = ['a', 'b', 'c', 'd'];
+const KEYS = ['a', 'b', 'c', 'd', 'e', 'f', 'g'];
 
 export function StoriesCarousel() {
-  const { t, i18n } = useTranslation();
-  const reduce = useReducedMotion();
-  const wrap = useRef(null);
+  const { t } = useTranslation();
   const track = useRef(null);
-  const x = useMotionValue(0);
-  const [min, setMin] = useState(0);
+  const [at, setAt] = useState({ index: 0, start: true, end: false });
+
   useEffect(() => {
-    const measure = () => {
-      const limit = Math.min(0, wrap.current.offsetWidth - track.current.scrollWidth);
-      setMin(limit);
-      x.set(Math.max(limit, x.get()));
+    const el = track.current;
+    const read = () => {
+      const max = el.scrollWidth - el.clientWidth;
+      const end = el.scrollLeft >= max - 4;
+      const step = el.children[1].offsetLeft - el.children[0].offsetLeft;
+      const next = { index: end ? KEYS.length - 1 : Math.round(el.scrollLeft / step), start: el.scrollLeft < 4, end };
+      setAt((old) => (old.index === next.index && old.start === next.start && old.end === next.end ? old : next));
     };
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(wrap.current);
-    return () => ro.disconnect();
-  }, [x, i18n.resolvedLanguage]);
-  const move = (dir) => {
-    const target = Math.max(min, Math.min(0, x.get() - dir * 380));
-    animate(x, target, reduce ? { duration: 0 } : { type: 'spring', stiffness: 200, damping: 28 });
+    read();
+    el.addEventListener('scroll', read, { passive: true });
+    const ro = new ResizeObserver(read);
+    ro.observe(el);
+    return () => { el.removeEventListener('scroll', read); ro.disconnect(); };
+  }, []);
+
+  const scrollTo = (i) => {
+    const el = track.current;
+    const card = el.children[Math.max(0, Math.min(KEYS.length - 1, i))];
+    el.scrollTo({ left: card.offsetLeft - el.children[0].offsetLeft, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
   };
+  const fade = at.end ? undefined : 'linear-gradient(to right, #000 calc(100% - 5rem), transparent)';
+
   return (
-    <section className="py-24" aria-labelledby="stories">
-      <div className="container-page flex items-end justify-between gap-4">
+    <section className="container-page py-16" aria-labelledby="stories">
+      <div className="flex items-end justify-between gap-4">
         <div>
-          <h2 id="stories" className="text-3xl font-extrabold sm:text-5xl">{t('landing.stories.title')}</h2>
-          <p className="mt-3 text-muted">{t('landing.stories.note')}</p>
+          <Badge tone="amber">{t('landing.stories.badge')}</Badge>
+          <h2 id="stories" className="mt-3 text-2xl font-bold sm:text-4xl">{t('landing.stories.title')}</h2>
+          <p className="mt-2 text-muted">{t('landing.stories.note')}</p>
         </div>
         <div className="hidden gap-2 sm:flex">
-          <Button variant="outline" size="icon" onClick={() => move(-1)} aria-label={t('common.previous')}><ChevronLeft /></Button>
-          <Button variant="outline" size="icon" onClick={() => move(1)} aria-label={t('common.next')}><ChevronRight /></Button>
+          <Button variant="outline" size="icon" disabled={at.start} onClick={() => scrollTo(at.index - 1)} aria-label={t('common.previous')}><ChevronLeft /></Button>
+          <Button variant="outline" size="icon" disabled={at.end} onClick={() => scrollTo(at.index + 1)} aria-label={t('common.next')}><ChevronRight /></Button>
         </div>
       </div>
-      <div className="container-page mt-10 overflow-x-clip">
-        <div ref={wrap}>
-          <motion.ul ref={track} drag="x" dragConstraints={{ left: min, right: 0 }} style={{ x }} className="flex w-max cursor-grab touch-pan-y gap-5 active:cursor-grabbing">
-            {KEYS.map((k) => (
-              <li key={k} className="flex w-[min(22rem,82vw)] flex-col justify-between rounded-card border border-line bg-surface p-7 shadow-card select-none">
-                <p className="font-display text-xl leading-snug font-semibold">{t(`landing.stories.${k}`)}</p>
-                <p className="mt-8 text-sm text-muted">{t(`landing.stories.${k}By`)}</p>
-              </li>
-            ))}
-          </motion.ul>
-        </div>
+      {/* Focusable, so the arrow keys scroll it. */}
+      <ul ref={track} tabIndex={0} aria-labelledby="stories" style={{ maskImage: fade }} className="no-scrollbar relative mt-8 flex snap-x snap-mandatory gap-5 overflow-x-auto py-2">
+        {KEYS.map((k) => (
+          <li key={k} className="flex w-[min(21rem,80vw)] shrink-0 snap-start flex-col justify-between rounded-card border border-line bg-surface p-6 shadow-card">
+            <p className="font-display text-lg leading-snug font-semibold">{t(`landing.stories.${k}`)}</p>
+            <p className="mt-6 text-sm text-muted">{t(`landing.stories.${k}By`)}</p>
+          </li>
+        ))}
+      </ul>
+      <div className="mt-4 flex justify-center">
+        {KEYS.map((k, i) => (
+          <button key={k} type="button" onClick={() => scrollTo(i)} aria-label={t('landing.stories.go', { n: i + 1 })} aria-current={i === at.index || undefined} className="grid size-7 place-items-center">
+            <span className={cn('h-2 rounded-full transition-[width,background-color]', i === at.index ? 'w-5 bg-primary' : 'w-2 bg-muted/50')} />
+          </button>
+        ))}
       </div>
     </section>
   );

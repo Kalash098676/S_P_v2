@@ -25,7 +25,11 @@ i18n.use(LanguageDetector).use(initReactI18next).init({
   detection: { order: ['localStorage', 'navigator'], lookupLocalStorage: 'sp-lang', caches: ['localStorage'] },
 });
 
-const syncLang = (lng) => { document.documentElement.lang = lng.slice(0, 2); };
+/** The Hindi font is only downloaded by people who read Hindi. */
+const syncLang = (lng) => {
+  document.documentElement.lang = lng.slice(0, 2);
+  if (lng.startsWith('hi')) import('@/styles/hindi.css').catch(() => {}); // the system font still works
+};
 syncLang(i18n.resolvedLanguage ?? 'en');
 i18n.on('languageChanged', syncLang);
 

@@ -23,7 +23,7 @@ export default function Login() {
   });
   return (
     <form onSubmit={form.submit} noValidate className="grid gap-5">
-      <AuthHeading title={t('auth.welcome')}>{t('auth.noAccount')} <Link to="/register" className="font-semibold text-primary underline underline-offset-4">{t('auth.create')}</Link></AuthHeading>
+      <AuthHeading title={t('auth.welcome')} page={t('common.login')}>{t('auth.noAccount')} <Link to="/register" className="font-semibold text-primary underline underline-offset-4">{t('auth.create')}</Link></AuthHeading>
       <FormError>{form.formError}</FormError>
       <Input label={t('auth.email')} type="email" autoComplete="email" required {...form.bind('email')} />
       <PasswordInput label={t('auth.password')} autoComplete="current-password" required {...form.bind('password')} />

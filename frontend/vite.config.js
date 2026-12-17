@@ -10,7 +10,7 @@ export default defineConfig({
   // Pre-bundle packages that are only imported on demand, so the dev server
   // does not reload the page the first time each one is used.
   optimizeDeps: {
-    include: ['gsap', 'gsap/ScrollTrigger', 'lenis', 'leaflet', 'react-leaflet', 'recharts', 'canvas-confetti', 'qrcode', 'jsqr', 'socket.io-client', 'lottie-web/build/player/lottie_light'],
+    include: ['leaflet', 'react-leaflet', 'recharts', 'canvas-confetti', 'qrcode', 'jsqr', 'socket.io-client'],
   },
   build: {
     chunkSizeWarningLimit: 1200,

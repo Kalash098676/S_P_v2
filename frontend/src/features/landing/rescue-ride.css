@@ -1,7 +1,8 @@
 /* One 12 second loop. The plain styles show the delivered scene, which is also
    what people who prefer reduced motion see. Only transform and opacity move. */
-.ride { --loop: 12s; background: linear-gradient(#0f2f3a, #1d5a58 42%, #d98a4e 72%, #f7b765 84%); isolation: isolate; }
-.ride-sky, .ride-far, .ride-world, .ride-scooter { position: absolute; top: 0; left: 0; height: 100%; max-width: none; }
+.ride, .ride-caption { --loop: 12s; }
+.ride { background: linear-gradient(#0f2f3a, #1d5a58 42%, #d98a4e 72%, #f7b765 84%); isolation: isolate; }
+.ride-sky, .ride-far, .ride-world, .ride-scooter { position: absolute; bottom: 0; left: 0; height: auto; max-width: none; }
 .ride-moon { position: absolute; top: 12%; left: 62%; width: 11%; aspect-ratio: 1; border-radius: 50%; background: #fff3d0; box-shadow: 0 0 60px 18px rgb(255 243 208 / 0.35); }
 .ride .ride-far { width: 180%; transform: translateX(-44.4%); animation: ride-far var(--loop) infinite; will-change: transform; }
 .ride .ride-world { width: 300%; transform: translateX(-66.666%); animation: ride-world var(--loop) infinite; will-change: transform; }
@@ -18,13 +19,15 @@
 .ride-wave { transform-box: fill-box; transform-origin: 0 100%; animation: ride-wave 0.45s ease-in-out infinite alternate; }
 .ride-steam { animation: ride-steam 2.4s ease-in-out infinite; }
 .ride-curtain { position: absolute; inset: 0; background: #0f2f3a; opacity: 0; animation: ride-curtain var(--loop) infinite; }
-.ride-caption { position: absolute; top: 1rem; left: 1rem; border-radius: 99px; padding: 0.45rem 0.95rem; background: rgb(8 30 26 / 0.72); color: #fff; font-size: 0.9rem; font-weight: 600; opacity: 0; }
+.ride-caption { position: absolute; top: 0.75rem; left: 0.75rem; border-radius: 99px; padding: 0.4rem 0.9rem; background: rgb(8 30 26 / 0.72); color: #fff; font-size: 0.9rem; font-weight: 600; opacity: 0; }
 .ride-pack { animation: ride-pack var(--loop) infinite; }
 .ride-ride { animation: ride-ride var(--loop) infinite; }
 .ride-serve { opacity: 1; animation: ride-serve var(--loop) infinite; }
 /* Skip the opening fade, so the first picture is never blank. */
 .ride-far, .ride-world, .ride-wheel, .ride-wind, .ride-box, .ride-lit, .ride-hearts, .ride-curtain, .ride-caption { animation-delay: -0.5s !important; }
-.ride[data-paused] * { animation-play-state: paused; }
+.ride-frame[data-paused] * { animation-play-state: paused; }
+.ride[data-still] * { animation: none !important; }
+.ride[data-still] .ride-moon { top: 36%; left: 12%; }
 
 @keyframes ride-far { 0%, 16% { transform: none; animation-timing-function: cubic-bezier(0.45, 0, 0.35, 1); } 66%, 100% { transform: translateX(-44.4%); } }
 @keyframes ride-world { 0%, 16% { transform: none; animation-timing-function: cubic-bezier(0.45, 0, 0.35, 1); } 66%, 100% { transform: translateX(-66.666%); } }

@@ -26,7 +26,7 @@ export default function Register() {
   const { role } = form.values;
   return (
     <form onSubmit={form.submit} noValidate className="grid gap-5">
-      <AuthHeading title={t('auth.joinTitle')}>{t('auth.joinText')}</AuthHeading>
+      <AuthHeading title={t('auth.joinTitle')} page={t('common.register')}>{t('auth.joinText')}</AuthHeading>
       <RadioCards label={t('auth.iAm')} name="role" value={role} onChange={(v) => form.set('role', v)} options={Object.keys(ICONS).map((r) => ({ value: r, label: t(`auth.role.${r}`), icon: ICONS[r] }))} />
       {role === 'donor' && (
         <Select label={t('auth.donorType')} {...form.bind('donorType')}>{DONOR_TYPES.map((d) => <option key={d} value={d}>{t(`auth.donorTypes.${d}`)}</option>)}</Select>

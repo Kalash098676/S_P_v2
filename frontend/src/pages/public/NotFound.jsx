@@ -1,9 +1,11 @@
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
+import { useDocumentTitle } from '@/components/layout/PageTitle.jsx';
 import { Button } from '@/components/ui/button.jsx';
 
 export default function NotFound() {
   const { t } = useTranslation();
+  useDocumentTitle(t('common.notFoundTitle'));
   return (
     <div className="container-page grid min-h-[60vh] place-items-center text-center">
       <div>

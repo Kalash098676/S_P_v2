@@ -12,7 +12,7 @@ export default {
   toLight: ['Switch to light mode', 'लाइट मोड चालू करें'],
   retry: ['Try again', 'फिर कोशिश करें'],
   loading: ['Loading', 'लोड हो रहा है'],
-  sample: ['Sample content', 'नमूना सामग्री'],
+  connecting: ['Connecting…', 'कनेक्ट हो रहा है…'],
   previous: ['Previous', 'पिछला'],
   next: ['Next', 'अगला'],
   backHome: ['Back to home', 'होम पर वापस'],

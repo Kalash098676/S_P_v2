@@ -6,16 +6,16 @@ import { cn, formatNumber } from '@/lib/utils.js';
 export const ease = [0.22, 1, 0.36, 1];
 
 /** Fades and lifts its children in once, when scrolled into view. */
-export function Reveal({ children, delay = 0, className, as = 'div' }) {
+export function Reveal({ children, delay = 0, y = 12, className, as = 'div' }) {
   const reduce = useReducedMotion();
   const Comp = motion[as];
   return (
     <Comp
       className={className}
-      initial={{ opacity: 0, y: reduce ? 0 : 22 }}
+      initial={{ opacity: 0.001, y: reduce ? 0 : y }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-60px' }}
-      transition={{ duration: 0.55, delay, ease }}
+      viewport={{ once: true, margin: '0px 0px -10% 0px' }}
+      transition={{ duration: 0.35, delay, ease }}
     >
       {children}
     </Comp>

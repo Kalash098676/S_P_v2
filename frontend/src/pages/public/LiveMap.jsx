@@ -7,6 +7,8 @@ import { Skeleton } from '@/components/ui/card.jsx';
 import { ErrorState } from '@/components/ui/states.jsx';
 import { PageTitle } from '@/components/layout/PageTitle.jsx';
 import { api } from '@/lib/api.js';
+import { CARTO_KEY } from '@/lib/config.js';
+import { publicQuery } from '@/lib/publicQuery.js';
 import { cn, formatNumber } from '@/lib/utils.js';
 
 const MapView = lazy(() => import('@/components/map/MapView.jsx'));
@@ -14,11 +16,11 @@ const LAYERS = { donations: [Soup, '#f5a623'], ngos: [HandHeart, '#12703f'], fri
 const EMPTY = { donations: [], ngos: [], fridges: [] };
 
 export default function LiveMap() {
-  preconnect('https://tile.openstreetmap.org');
+  preconnect(CARTO_KEY ? 'https://a.basemaps.cartocdn.com' : 'https://tile.openstreetmap.org');
   const { t, i18n } = useTranslation();
   const [on, setOn] = useState({ donations: true, ngos: true, fridges: true });
   const [goal, setGoal] = useState(null);
-  const q = useQuery({ queryKey: ['public-map'], queryFn: () => api.get('/public/map'), refetchInterval: 30_000 });
+  const q = useQuery({ queryKey: ['public-map'], queryFn: () => api.get('/public/map'), ...publicQuery, refetchInterval: 30_000 });
   const ready = q.data !== undefined;
   const d = q.data ?? EMPTY; // the map shows at once, markers follow
   const info = (x) => `${t('donation.servings', { count: x.servings })}, ${t(`donation.food.${x.foodType}`)}`;
@@ -48,6 +50,7 @@ export default function LiveMap() {
               {[{ city: t('map.india') }, ...cities].map((c) => <button key={c.city} type="button" aria-pressed={goal?.city === c.city} onClick={() => setGoal(c)} className="min-h-11 shrink-0 rounded-control px-3 text-sm font-semibold text-primary transition-colors hover:bg-soft aria-pressed:bg-soft">{c.city}</button>)}
             </div>
           )}
+          {!ready && q.failureCount > 0 && <p role="status" className="text-sm text-muted">{t('common.connecting')}</p>}
           {ready && !d.donations.length && <p className="rounded-control bg-soft p-3 text-sm">{t('map.empty')}</p>}
           {ready && (
             <details className="text-sm"><summary className="py-1 font-medium text-muted">{t('map.list')}</summary>

@@ -140,6 +140,20 @@ function Scooter() {
   );
 }
 
+/** The drawing itself. still: only the last picture, the food being handed over. */
+export function RescueScene({ still }) {
+  return (
+    <div data-still={still || undefined} className="ride absolute inset-0 overflow-hidden">
+      <svg viewBox="0 0 600 560" className="ride-sky" aria-hidden="true"><g fill="#fff6dc">
+        {STARS.map(([x, y, r], i) => <circle key={x} className={i % 2 ? 'ride-stars' : undefined} cx={x} cy={y} r={r} opacity=".7" />)}
+      </g></svg>
+      <i className="ride-moon" />
+      <Skyline /><World /><Scooter />
+      <div className="ride-curtain" />
+    </div>
+  );
+}
+
 /** Looping story: a dhaba's extra food is packed, carried across the city and served. */
 export function RescueRide() {
   const { t } = useTranslation();
@@ -148,17 +162,10 @@ export function RescueRide() {
   const [paused, setPaused] = useState(false);
   const k = (s) => t(`landing.hero.ride.${s}`);
   return (
-    <div ref={ref} data-paused={paused || !inView || undefined} className="ride relative aspect-[60/56] w-full overflow-hidden rounded-[2rem] shadow-card">
-      <div role="img" aria-label={k('alt')} className="absolute inset-0">
-        <svg viewBox="0 0 600 560" className="ride-sky" aria-hidden="true"><g fill="#fff6dc">
-          {STARS.map(([x, y, r], i) => <circle key={x} className={i % 2 ? 'ride-stars' : undefined} cx={x} cy={y} r={r} opacity=".7" />)}
-        </g></svg>
-        <i className="ride-moon" />
-        <Skyline /><World /><Scooter />
-        <div className="ride-curtain" />
-      </div>
+    <div ref={ref} data-paused={paused || !inView || undefined} className="ride-frame relative aspect-[4/3] max-h-[min(22rem,27svh)] min-h-48 w-full overflow-hidden rounded-[1.5rem] shadow-card lg:aspect-[60/56] lg:max-h-[min(34rem,70vh)] lg:rounded-[2rem]">
+      <div role="img" aria-label={k('alt')} className="absolute inset-0"><RescueScene /></div>
       <div aria-hidden="true">{['pack', 'ride', 'serve'].map((s) => <p key={s} className={`ride-caption ride-${s}`}>{k(s)}</p>)}</div>
-      <button type="button" onClick={() => setPaused(!paused)} aria-label={k(paused ? 'play' : 'pause')} className="absolute top-3 right-3 grid size-11 place-items-center rounded-full bg-black/35 text-white transition-colors hover:bg-black/55 motion-reduce:hidden">
+      <button type="button" onClick={() => setPaused(!paused)} aria-label={k(paused ? 'play' : 'pause')} className="absolute top-2 right-2 grid size-11 place-items-center rounded-full bg-black/35 text-white transition-colors hover:bg-black/55 motion-reduce:hidden lg:top-3 lg:right-3">
         {paused ? <Play className="size-4.5" /> : <Pause className="size-4.5" />}
       </button>
     </div>

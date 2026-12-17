@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { ArrowRight, ShieldAlert } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button.jsx';
+import { RescueScene } from '@/features/landing/RescueRide.jsx';
 import { Card, Skeleton } from '@/components/ui/card.jsx';
 import { QueryState } from '@/components/ui/states.jsx';
 import { HBars } from '@/components/charts/HBars.jsx';
@@ -37,9 +38,9 @@ function VerifyBanner() {
 function DonorHero() {
   const { t } = useTranslation();
   return (
-    <div className="relative isolate overflow-hidden rounded-card bg-[#0e3a25] p-6 text-[#ecf3ee] sm:p-8">
-      <img src="/globe-fallback.svg" alt="" className="absolute -top-16 -right-20 -z-10 w-80 opacity-60" />
-      <h2 className="text-2xl font-extrabold">{t('dash.donorCta')}</h2><p className="mt-1 max-w-sm text-[#b9d3c4]">{t('dash.donorText')}</p>
+    <div className="relative isolate overflow-hidden rounded-card bg-band p-6 text-band-ink sm:p-8">
+      <div aria-hidden="true" className="absolute inset-y-0 right-0 -z-10 hidden w-72 [mask-image:linear-gradient(to_right,transparent,#000_45%)] md:block"><RescueScene still /></div>
+      <h2 className="text-2xl font-bold">{t('dash.donorCta')}</h2><p className="mt-1 max-w-sm text-band-muted">{t('dash.donorText')}</p>
       <Button asChild variant="accent" size="lg" className="mt-5"><Link to="/app/donate">{t('donation.form.title')}<ArrowRight /></Link></Button>
     </div>
   );

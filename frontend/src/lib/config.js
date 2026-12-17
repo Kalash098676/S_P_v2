@@ -11,3 +11,9 @@ export function resolveUrl(value, isProd) {
 const { VITE_API_BASE_URL, VITE_SOCKET_URL, PROD } = import.meta.env;
 export const API_URL = resolveUrl(VITE_API_BASE_URL, PROD).replace(/\/api$/, '');
 export const SOCKET_URL = resolveUrl(VITE_SOCKET_URL || VITE_API_BASE_URL, PROD).replace(/\/api$/, '');
+
+/** Placeholder until a real inbox exists: set VITE_CONTACT_EMAIL to replace it. */
+export const CONTACT_EMAIL = import.meta.env.VITE_CONTACT_EMAIL || 'hello@shareplate.example';
+export const GITHUB_URL = import.meta.env.VITE_GITHUB_URL || 'https://github.com/Kalash098676/SharePlate-v2';
+/** Free from carto.com/basemaps/apikey. It is visible in the browser, so restrict it to your website there. */
+export const CARTO_KEY = import.meta.env.VITE_CARTO_KEY || '';
