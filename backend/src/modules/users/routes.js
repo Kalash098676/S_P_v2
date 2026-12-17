@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { authenticate, requireApproved, requireRole } from '../../middleware/auth.js';
+import { authenticate, notDemo, requireApproved, requireRole } from '../../middleware/auth.js';
 import { validate } from '../../middleware/validate.js';
 import { badRequest } from '../../utils/errors.js';
 import { TrustEvent } from '../../models/index.js';
@@ -10,7 +10,10 @@ import { availability, locationSchema, ngoProfile, updateMe } from './schema.js'
 export const usersRouter = Router();
 usersRouter.use(authenticate);
 
-usersRouter.patch('/me', validate({ body: updateMe }), async (req, res) => {
+/** The language is the one thing a demo visitor may set. */
+const ownProfile = (req, res, next) => (Object.keys(req.body ?? {}).every((k) => k === 'language') ? next() : notDemo(req, res, next));
+
+usersRouter.patch('/me', ownProfile, validate({ body: updateMe }), async (req, res) => {
   const { location, ...rest } = req.valid.body;
   req.user.set(rest);
   applyLocation(req.user, location);
@@ -18,7 +21,7 @@ usersRouter.patch('/me', validate({ body: updateMe }), async (req, res) => {
   res.json({ user: toMe(req.user) });
 });
 
-usersRouter.patch('/me/ngo-profile', requireRole('ngo'), validate({ body: ngoProfile }), async (req, res) => {
+usersRouter.patch('/me/ngo-profile', requireRole('ngo'), notDemo, validate({ body: ngoProfile }), async (req, res) => {
   for (const [k, v] of Object.entries(req.valid.body)) req.user.set(`ngo.${k}`, v);
   await req.user.save();
   res.json({ user: toMe(req.user) });
@@ -33,7 +36,7 @@ usersRouter.patch('/me/availability', requireRole('volunteer'), requireApproved,
   res.json({ user: toMe(req.user) });
 });
 
-usersRouter.patch('/me/location', validate({ body: locationSchema }), async (req, res) => {
+usersRouter.patch('/me/location', notDemo, validate({ body: locationSchema }), async (req, res) => {
   applyLocation(req.user, req.valid.body);
   await req.user.save();
   res.json({ user: toMe(req.user) });

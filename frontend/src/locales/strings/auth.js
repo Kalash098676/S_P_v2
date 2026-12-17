@@ -1,5 +1,8 @@
 export default {
   welcome: ['Good to see you again', 'फिर से स्वागत है'],
+  demoTitle: ['Just looking?', 'बस देखना चाहते हैं?'],
+  demoText: ['Open a demo account with sample data. No sign-up needed.', 'नमूना डेटा वाला डेमो खाता खोलें। साइन अप की ज़रूरत नहीं।'],
+  demoRole: { donor: ['Donor', 'दाता'], ngo: ['NGO', 'NGO'], volunteer: ['Volunteer', 'स्वयंसेवक'] },
   noAccount: ['New here?', 'पहली बार आए हैं?'],
   create: ['Create an account', 'खाता बनाएँ'],
   haveAccount: ['Already have an account?', 'पहले से खाता है?'],

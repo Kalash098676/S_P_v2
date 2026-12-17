@@ -8,6 +8,7 @@ export default {
   NOT_VERIFIED: ['Your account needs to be verified first', 'पहले आपके खाते का सत्यापन ज़रूरी है'],
   NOT_FOUND: ['We could not find that', 'यह नहीं मिला'],
   EMAIL_TAKEN: ['An account with this email already exists. Log in, or reset your password.', 'इस ईमेल से खाता पहले से है। लॉग इन करें या पासवर्ड बदलें।'],
+  DEMO_ACCOUNT: ['Demo accounts are shared, so this cannot be changed', 'डेमो खाते सबके लिए हैं, इसलिए यह बदला नहीं जा सकता'],
   BAD_CREDENTIALS: ['Email or password is not right', 'ईमेल या पासवर्ड सही नहीं है'],
   ACCOUNT_DISABLED: ['This account has been deactivated. Please contact support.', 'यह खाता बंद कर दिया गया है। सहायता से संपर्क करें।'],
   EMAIL_NOT_VERIFIED: ['Please verify your email first', 'पहले अपना ईमेल सत्यापित करें'],

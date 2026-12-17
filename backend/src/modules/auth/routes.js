@@ -3,10 +3,10 @@ import bcrypt from 'bcryptjs';
 import { z } from 'zod';
 import { User } from '../../models/index.js';
 import { DONOR_TYPES } from '../../models/User.js';
-import { authenticate } from '../../middleware/auth.js';
+import { authenticate, notDemo } from '../../middleware/auth.js';
 import { authLimiter } from '../../middleware/rateLimit.js';
 import { validate } from '../../middleware/validate.js';
-import { badRequest, conflict, forbidden, unauthorized } from '../../utils/errors.js';
+import { badRequest, conflict, forbidden, notFound, unauthorized } from '../../utils/errors.js';
 import { disconnectUser } from '../../realtime/io.js';
 import { applyLocation, toMe } from '../users/service.js';
 import { locationSchema, phoneSchema, text } from '../users/schema.js';
@@ -81,6 +81,21 @@ authRouter.post('/login', authLimiter, validate({ body: z.object({ email, passwo
   res.json({ user: toMe(user), token: startSession(res, user) });
 });
 
+/** The shared showcase accounts that anyone may open. Never an admin, and never a real person's account. */
+const DEMO_ROLES = ['donor', 'ngo', 'volunteer'];
+const demoUser = (role) => ({ demo: true, role, email: `${role}@demo.shareplate.invalid`, isActive: true });
+
+authRouter.get('/demo', async (_req, res) => {
+  const found = await User.find({ $or: DEMO_ROLES.map(demoUser) }).distinct('role');
+  res.json({ roles: DEMO_ROLES.filter((r) => found.includes(r)) });
+});
+
+authRouter.post('/demo', authLimiter, validate({ body: z.object({ role: z.enum(DEMO_ROLES) }) }), async (req, res) => {
+  const user = await User.findOne(demoUser(req.valid.body.role));
+  if (!user) throw notFound('Demo account');
+  res.json({ user: toMe(user), token: startSession(res, user) });
+});
+
 authRouter.post('/logout', validate({ body: z.object({ everywhere: z.boolean().default(false) }) }), async (req, res, next) => {
   endSession(res);
   if (!req.valid.body.everywhere) return res.json({ ok: true });
@@ -109,7 +124,7 @@ authRouter.post('/reset-password', authLimiter, validate({ body: z.object({ emai
   res.json({ ok: true });
 });
 
-authRouter.post('/change-password', authLimiter, authenticate, validate({ body: z.object({ currentPassword: z.string().min(1, 'Enter your current password').max(200), password }) }), async (req, res) => {
+authRouter.post('/change-password', authLimiter, authenticate, notDemo, validate({ body: z.object({ currentPassword: z.string().min(1, 'Enter your current password').max(200), password }) }), async (req, res) => {
   const user = await User.findById(req.user._id).select('+passwordHash');
   if (!(await bcrypt.compare(req.valid.body.currentPassword, user.passwordHash))) {
     throw badRequest('Your current password is not right', 'BAD_CREDENTIALS', { fields: { currentPassword: 'Your current password is not right' } });

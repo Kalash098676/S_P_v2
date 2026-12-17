@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button.jsx';
 import { FormError, Input, PasswordInput } from '@/components/ui/form.jsx';
 import { AuthHeading } from '@/features/auth/AuthLayout.jsx';
+import { DemoLogin } from '@/features/auth/DemoLogin.jsx';
 import { useAuth } from '@/features/auth/AuthContext.jsx';
 import { useForm } from '@/hooks/useForm.js';
 import { api } from '@/lib/api.js';
@@ -22,6 +23,7 @@ export default function Login() {
     }
   });
   return (
+    <>
     <form onSubmit={form.submit} noValidate className="grid gap-5">
       <AuthHeading title={t('auth.welcome')} page={t('common.login')}>{t('auth.noAccount')} <Link to="/register" className="font-semibold text-primary underline underline-offset-4">{t('auth.create')}</Link></AuthHeading>
       <FormError>{form.formError}</FormError>
@@ -30,5 +32,7 @@ export default function Login() {
       <Link to="/forgot-password" className="-mt-2 justify-self-end py-1 text-sm font-semibold text-primary">{t('auth.forgot')}</Link>
       <Button type="submit" size="lg" loading={form.submitting}>{t('common.login')}</Button>
     </form>
+    <DemoLogin />
+    </>
   );
 }

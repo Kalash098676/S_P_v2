@@ -126,6 +126,7 @@ $env:ALLOW_SHOWCASE_SEED="true"; npm run seed:showcase
    Type the database name when asked. The password for the demo donor, NGO and volunteer is shown once, at the end. There is no demo admin: the one real admin sees everything.
 
 Good to know:
+- The login page then shows buttons that open the demo donor, NGO and volunteer without a password. There is never one for the admin. They disappear after `unseed:showcase`.
 - Four rescues stay active. Two open donations end by themselves after a few hours, like real ones.
 - The leaderboard starts again on the 1st of each month. `npm run reset:showcase` gives the demo data fresh dates and a new password.
 - Admin totals and reports always include demo data while it is in the database.

@@ -161,3 +161,28 @@ test('only our own photo addresses can be turned into a file to delete', () => {
   assert.equal(photoId('https://res.cloudinary.com/other/image/upload/v1/shareplate/photos/a.webp'), null);
   assert.equal(photoId('https://example.com/a.png'), null);
 });
+
+test('visitors can open the demo donor, NGO and volunteer, but never an admin, and cannot change them', async () => {
+  assert.deepEqual((await api().get('/api/auth/demo').expect(200)).body, { roles: [] });
+  await api().post('/api/auth/demo').send({ role: 'donor' }).expect(404);
+  await seedShowcase();
+  assert.deepEqual((await api().get('/api/auth/demo').expect(200)).body, { roles: ['donor', 'ngo', 'volunteer'] });
+  for (const role of ['donor', 'ngo', 'volunteer']) {
+    const { body } = await api().post('/api/auth/demo').send({ role }).expect(200);
+    assert.equal(body.user.role, role);
+    const as = (r) => r.set('Authorization', `Bearer ${body.token}`);
+    await as(api().get('/api/dashboard')).expect(200);
+    await as(api().get('/api/admin/users')).expect(403);
+    await as(api().patch('/api/users/me')).send({ language: 'hi' }).expect(200);
+    const refused = await as(api().patch('/api/users/me')).send({ name: 'Rude words' }).expect(403);
+    assert.equal(refused.body.error.code, 'DEMO_ACCOUNT');
+    await as(api().patch('/api/users/me/location')).send({ lng: 77.2, lat: 28.6 }).expect(403);
+    await as(api().post('/api/auth/change-password')).send({ currentPassword: 'x', password: 'newpass123' }).expect(403);
+  }
+  // Even a marked admin with the matching address stays closed.
+  await User.create({ demo: true, role: 'admin', name: 'Old', email: 'admin@demo.shareplate.invalid', passwordHash: 'x', emailVerified: true });
+  await api().post('/api/auth/demo').send({ role: 'admin' }).expect(400);
+  // A real account is never opened, whatever its role.
+  await User.updateOne({ email: 'donor@demo.shareplate.invalid' }, { $unset: { demo: 1 } });
+  await api().post('/api/auth/demo').send({ role: 'donor' }).expect(404);
+});

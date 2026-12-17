@@ -42,6 +42,7 @@ Base path: `/api`. Bodies and answers are JSON unless noted. Times are ISO 8601.
 | `POST /auth/verify-otp` | Public | `email, code`. Confirms the email and logs in |
 | `POST /auth/resend-otp` | Public | `email` |
 | `POST /auth/login` | Public | `email, password` |
+| `GET /auth/demo`, `POST /auth/demo` | Public | Which showcase accounts exist, and `role` (`donor, ngo, volunteer`) to open one without a password. Never an admin. These accounts cannot change their profile or password |
 | `POST /auth/logout` | User | `everywhere` (optional) ends every session |
 | `POST /auth/forgot-password` | Public | `email`. The answer is the same whether or not the account exists |
 | `POST /auth/reset-password` | Public | `email, code, password` |
