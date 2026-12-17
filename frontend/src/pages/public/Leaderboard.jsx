@@ -9,6 +9,7 @@ import { QueryState } from '@/components/ui/states.jsx';
 import { Tabs } from '@/components/ui/tabs.jsx';
 import { PageTitle } from '@/components/layout/PageTitle.jsx';
 import { ease, NumberTicker, stagger, staggerItem } from '@/components/motion/index.jsx';
+import { BoardRules, BoardStats, OpenPodium } from '@/features/landing/BoardExtras.jsx';
 import { api } from '@/lib/api.js';
 import { useSlow } from '@/hooks/useSlow.js';
 import { publicQuery, publicRequest } from '@/lib/publicQuery.js';
@@ -29,7 +30,8 @@ export default function Leaderboard() {
   return (
     <div className="container-page max-w-3xl pt-10">
       <PageTitle title={t('map.board.title')}>{t('map.board.text')}</PageTitle>
-      <div className="mt-5"><Tabs label={t('map.board.title')} value={role} onChange={setRole} tabs={['donor', 'ngo', 'volunteer'].map((r) => [r, t(`map.board.${r}`)])}>
+      <BoardStats />
+      <div className="mt-8"><Tabs label={t('map.board.title')} value={role} onChange={setRole} tabs={['donor', 'ngo', 'volunteer'].map((r) => [r, t(`map.board.${r}`)])}>
         {slow && q.data === undefined && (!q.isError || unreachable) ? (
           <EmptyState title={t('map.board.empty')} action={<Button variant="secondary" onClick={retry}>{t('common.retry')}</Button>}>
             {t('map.board.emptyText')}
@@ -37,7 +39,7 @@ export default function Leaderboard() {
           </EmptyState>
         ) : <QueryState query={q}>
           {({ rows }) => {
-            if (!rows.length) return <EmptyState title={t('map.board.empty')} action={<Button asChild variant="accent"><Link to={`/register?role=${role}`}>{t(`landing.hero.${CTA[role]}`)}</Link></Button>}>{t('map.board.emptyText')}</EmptyState>;
+            if (!rows.length) return <><OpenPodium /><EmptyState title={t('map.board.empty')} action={<Button asChild variant="accent"><Link to={`/register?role=${role}`}>{t(`landing.hero.${CTA[role]}`)}</Link></Button>}>{t('map.board.emptyText')}</EmptyState></>;
             const podium = rows.length >= 3 ? [2, 1, 3] : [];
             return (
               <div key={role}>
@@ -67,6 +69,7 @@ export default function Leaderboard() {
           }}
         </QueryState>}
       </Tabs></div>
+      <BoardRules role={role} />
     </div>
   );
 }
