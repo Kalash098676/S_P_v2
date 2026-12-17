@@ -108,9 +108,39 @@ It asks for an email and a password of at least 12 characters. Running it again 
 4. Complete one rescue on two phones, and scan the QR code at pickup.
 5. Open the certificate's QR code.
 
+## Showcase: demo data on the live site
+
+This fills the live site with about 120 invented rescues so it can be shown to people before the launch. Every record is marked `demo: true`. The scripts only add or remove marked records and never touch real ones. Do the steps in this order.
+
+1. **Render first.** Deploy the latest commit and wait for **Live**. The server has to know about the marker before the data arrives, because it keeps demo and real records apart: real food is never offered to a demo NGO.
+2. **Vercel.** Add `VITE_DEMO_MODE` = `true` and redeploy. Every page then shows a fixed banner, and the numbers carry a "Demo" badge.
+3. **Add the data.** On your own computer, with `MONGO_URI` in `backend/.env` pointing at the live database:
+
+```powershell
+cd backend
+$env:ALLOW_SHOWCASE_SEED="true"; npm run seed:showcase
+```
+
+   On Mac or Linux: `ALLOW_SHOWCASE_SEED=true npm run seed:showcase`
+
+   Type the database name when asked. The password for the four demo logins is shown once, at the end. The demo admin has full admin rights on the live site, real accounts included, so keep that password private.
+
+Good to know:
+- Four rescues stay active. Two open donations end by themselves after a few hours, like real ones.
+- The leaderboard starts again on the 1st of each month. `npm run reset:showcase` gives the demo data fresh dates and a new password.
+- Admin totals and reports always include demo data while it is in the database.
+
+**Going live**
+
+1. `$env:ALLOW_SHOWCASE_SEED="true"; npm run unseed:showcase`. This also removes what people did while logged in as a demo user, and the files they uploaded. The admin audit log is kept.
+   To only hide the demo data from the public numbers, set `INCLUDE_DEMO_DATA=false` in Render instead. The demo logins keep working.
+2. Delete `VITE_DEMO_MODE` in Vercel and redeploy.
+
+Never remove the banner while demo data is still being counted: visitors would take invented rescues for real ones.
+
 ## Optional: a separate demo site
 
-A demo shows invented rescues, so it needs its own database, API and website. **Never seed the production database: seeding deletes everything in it first.**
+A demo shows invented rescues, so it needs its own database, API and website. **Never run `seed:demo` on the production database: it deletes everything in it first.** To show demo data on the live site, use the [showcase](#showcase-demo-data-on-the-live-site) instead.
 
 1. **Database user.** In Atlas open **Database Access** and add a new user, for example `shareplate_demo_user`. Under **Specific Privileges** choose `readWrite` on the database `shareplate_demo` only. This user then cannot touch the real data, whatever goes wrong. The demo address is:
    `mongodb+srv://shareplate_demo_user:PASSWORD@cluster.xxxxx.mongodb.net/shareplate_demo?retryWrites=true&w=majority`
@@ -140,7 +170,7 @@ npm run seed:demo
 | `VITE_API_BASE_URL` | `https://YOUR-DEMO-SERVICE.onrender.com` |
 | `VITE_SOCKET_URL` | The same address |
 
-Every page of the demo then carries a fixed "Demo data" banner. Never set `VITE_DEMO_MODE` on the real website.
+Every page of the demo then carries a fixed "demo data" banner.
 
 The demo logins are `donor@demo.in`, `ngo@demo.in`, `volunteer@demo.in` and `admin@demo.in`. Their password is in this public code, so anyone can log in, also as admin. Never enter real names, addresses or documents there. Render's free running hours are shared by all your services, so do not keep both awake all the time.
 

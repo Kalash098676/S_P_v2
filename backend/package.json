@@ -12,7 +12,10 @@
     "start": "node src/server.js",
     "test": "node --test --test-concurrency=1 \"tests/**/*.test.js\"",
     "admin:create": "node scripts/createAdmin.js",
-    "seed:demo": "node scripts/seedDemo.js"
+    "seed:demo": "node scripts/seedDemo.js",
+    "seed:showcase": "node scripts/seedShowcase.js",
+    "reset:showcase": "node scripts/seedShowcase.js --reset",
+    "unseed:showcase": "node scripts/unseedShowcase.js"
   },
   "dependencies": {
     "@google/genai": "^3.11.1",

@@ -30,7 +30,7 @@ const checkTimes = (v, ctx) => {
 eventsRouter.get('/', async (req, res) => res.json({ events: (await Event.find({ donor: req.user._id }).sort('-endsAt').limit(50).lean()).map(view) }));
 eventsRouter.post('/', validate({ body: body.superRefine(checkTimes) }), async (req, res) => {
   const { location, ...rest } = req.valid.body;
-  const e = await Event.create({ ...rest, donor: req.user._id, location: point(location.lng, location.lat) });
+  const e = await Event.create({ ...rest, demo: req.user.demo, donor: req.user._id, location: point(location.lng, location.lat) });
   res.status(201).json({ event: view(e) });
 });
 

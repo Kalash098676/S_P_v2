@@ -53,6 +53,16 @@ export async function saveDocument(buffer) {
   return { publicId: r.public_id, format: r.format, resourceType: 'image' };
 }
 
+/** The Cloudinary id of one of our own photos, or null for any other address. */
+export const photoId = (url) => (isOwnImage(url) && url.match(/\/image\/upload\/(?:v\d+\/)?(shareplate\/photos\/[\w-]+)\.\w+$/)?.[1]) || null;
+
+/** Deletes one stored file. False when storage is not set up here or the file is already gone. */
+export async function removeFile(publicId, { resourceType = 'image', type = 'upload' } = {}) {
+  if (!live) return false;
+  const r = await cloudinary.uploader.destroy(publicId, { resource_type: resourceType, type, invalidate: true });
+  return r.result === 'ok';
+}
+
 /** Short-lived link for admins and the owner. */
 export const documentUrl = ({ publicId, format, resourceType }) => (resourceType === 'dev'
   ? `http://localhost:${env.PORT}/api/uploads/dev/${publicId}`

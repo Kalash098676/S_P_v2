@@ -35,13 +35,18 @@ async function awardBadges(userId, role) {
   }
 }
 
+const round = (n) => Math.round(n * 10) / 10;
+/** What one rescue saved. The only place these numbers are worked out. */
+export const impactOf = (d, { co2ePerKg, waterLPerKg }) => ({
+  meals: d.servings, kg: d.quantityKg, co2eKg: round(d.quantityKg * co2ePerKg), waterL: Math.round(d.quantityKg * waterLPerKg),
+});
+export const newCertificateId = () => `SP-${crypto.randomBytes(6).toString('hex').toUpperCase()}`;
+
 export async function recordImpact(d) {
-  const { co2ePerKg, waterLPerKg } = await getSettings();
-  const round = (n) => Math.round(n * 10) / 10;
   const record = await ImpactRecord.create({
-    donation: d._id, donor: d.donor, ngo: d.ngo, volunteer: d.volunteer, city: d.city,
-    meals: d.servings, kg: d.quantityKg, co2eKg: round(d.quantityKg * co2ePerKg), waterL: Math.round(d.quantityKg * waterLPerKg),
-    certificateId: `SP-${crypto.randomBytes(6).toString('hex').toUpperCase()}`,
+    demo: d.demo, donation: d._id, donor: d.donor, ngo: d.ngo, volunteer: d.volunteer, city: d.city,
+    ...impactOf(d, await getSettings()),
+    certificateId: newCertificateId(),
   });
   for (const role of ['donor', 'ngo', 'volunteer']) if (d[role]) await awardBadges(d[role], role);
   return record;

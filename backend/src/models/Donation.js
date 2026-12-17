@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import { geoPoint, ref } from './shared.js';
+import { demo, geoPoint, ref } from './shared.js';
 
 export const STATUSES = ['posted', 'matched', 'accepted', 'volunteer_assigned', 'picked_up', 'delivered', 'completed', 'expired', 'cancelled'];
 export const BEFORE_PICKUP = ['posted', 'matched', 'accepted', 'volunteer_assigned'];
@@ -8,6 +8,7 @@ export const FOOD_TYPES = ['veg', 'nonveg', 'egg'];
 export const ALLERGENS = ['gluten', 'dairy', 'nuts', 'egg', 'soy', 'fish', 'shellfish', 'sesame', 'mustard'];
 
 const schema = new mongoose.Schema({
+  demo,
   donor: ref('User', { required: true, index: true }),
   title: { type: String, required: true, trim: true },
   items: [{ _id: false, name: String, quantity: String }],

@@ -29,6 +29,7 @@ donationsRouter.post('/', requireRole('donor'), validate({ body: createDonation 
   if (eventId && !event) throw notFound('Event');
   const d = await Donation.create({
     ...b,
+    demo: req.user.demo,
     donor: req.user._id,
     event: event?._id,
     location: point(location.lng, location.lat),

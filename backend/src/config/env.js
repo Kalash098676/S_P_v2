@@ -11,6 +11,8 @@ const schema = z.object({
   CLIENT_URL: z.string().min(1, 'comma-separated list of allowed frontend origins'),
   VERCEL_PROJECT: optional,
   VERCEL_SCOPE: optional,
+  // Showcase data counts in public numbers unless this is "false".
+  INCLUDE_DEMO_DATA: z.string().default('true').transform((v) => v.trim().toLowerCase() !== 'false'),
   MONGO_URI: z.string().regex(/^mongodb(\+srv)?:\/\//, 'must start with mongodb:// or mongodb+srv://'),
   JWT_SECRET: z.string().min(32, 'must be at least 32 characters'),
   JWT_EXPIRES_IN: z.string().default('7d'),

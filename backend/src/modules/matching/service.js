@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import { sameWorld } from '../../config/demo.js';
 import { DeliveryTask, Donation, Fridge, Offer, User } from '../../models/index.js';
 import { emitTo } from '../../realtime/io.js';
 import { conflict } from '../../utils/errors.js';
@@ -24,7 +25,7 @@ async function alreadyAsked(donation, kind) {
 }
 
 const nearby = (donation, maxKm, query) => User.aggregate([
-  { $geoNear: { near: donation.location, distanceField: 'meters', maxDistance: maxKm * 1000, spherical: true, key: 'location', query: { isActive: true, emailVerified: true, verificationStatus: 'approved', ...query } } },
+  { $geoNear: { near: donation.location, distanceField: 'meters', maxDistance: maxKm * 1000, spherical: true, key: 'location', query: { isActive: true, emailVerified: true, verificationStatus: 'approved', ...sameWorld(donation), ...query } } },
   { $limit: 100 },
   { $project: { name: 1, trustScore: 1, ngo: 1, volunteer: 1, meters: 1 } },
 ]);
@@ -81,7 +82,7 @@ export async function offerToNextNgo(donationId) {
 async function noNgo(donation, settings) {
   if (donation.allowFridge) {
     const [fridge] = await Fridge.aggregate([
-      { $geoNear: { near: donation.location, distanceField: 'meters', maxDistance: settings.maxMatchRadiusKm * 1000, spherical: true, query: { isActive: true, status: { $ne: 'out_of_service' } } } },
+      { $geoNear: { near: donation.location, distanceField: 'meters', maxDistance: settings.maxMatchRadiusKm * 1000, spherical: true, query: { isActive: true, status: { $ne: 'out_of_service' }, ...sameWorld(donation) } } },
       { $limit: 1 },
     ]);
     if (fridge) {

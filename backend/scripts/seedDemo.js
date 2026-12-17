@@ -22,7 +22,7 @@ const rand = () => { state = (state * 16807) % 2147483647; return state / 214748
 const pick = (a) => a[Math.floor(rand() * a.length)];
 const near = ([lng, lat], d = 0.05) => point(lng + (rand() - 0.5) * d, lat + (rand() - 0.5) * d);
 
-const CITIES = { Delhi: [77.209, 28.6139], Mumbai: [72.8777, 19.076], Bengaluru: [77.5946, 12.9716], Jaipur: [75.7873, 26.9124], Lucknow: [80.9462, 26.8467], Pune: [73.8567, 18.5204] };
+export const CITIES = { Delhi: [77.209, 28.6139], Mumbai: [72.8777, 19.076], Bengaluru: [77.5946, 12.9716], Jaipur: [75.7873, 26.9124], Lucknow: [80.9462, 26.8467], Pune: [73.8567, 18.5204] };
 const MEALS = ['Dal, rice and roti', 'Veg biryani', 'Chole and puri', 'Idli and sambar', 'Paneer curry and naan', 'Rajma chawal', 'Pav bhaji', 'Khichdi'];
 
 /** Throws unless this database may be wiped and filled with demo data. */

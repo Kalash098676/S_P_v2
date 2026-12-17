@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
+import { countable } from '../../config/demo.js';
 import { Donation, User } from '../../models/index.js';
 import { authenticate, requireApproved, requireRole } from '../../middleware/auth.js';
 import { validate } from '../../middleware/validate.js';
@@ -24,9 +25,9 @@ insightsRouter.get('/heatmap', requireRole('ngo', 'admin'), requireApproved, val
   const hour = { $hour: { date: '$createdAt', timezone: 'Asia/Kolkata' } };
   const inBand = from < to ? { $and: [{ $gte: [hour, from] }, { $lt: [hour, to] }] } : { $or: [{ $gte: [hour, from] }, { $lt: [hour, to] }] };
   const [donations, ngos, byHour] = await Promise.all([
-    Donation.find({ createdAt: { $gte: new Date(Date.now() - days * DAY) }, status: { $ne: 'cancelled' }, $expr: inBand }).select('location servings').limit(20_000).lean(),
-    User.find({ role: 'ngo', isActive: true, verificationStatus: 'approved', location: { $exists: true } }).select('location ngo.dailyCapacity').lean(),
-    Donation.aggregate([{ $match: { createdAt: { $gte: new Date(Date.now() - days * DAY) }, status: { $ne: 'cancelled' } } }, { $group: { _id: hour, servings: { $sum: '$servings' } } }]),
+    Donation.find({ createdAt: { $gte: new Date(Date.now() - days * DAY) }, status: { $ne: 'cancelled' }, $expr: inBand, ...countable() }).select('location servings').limit(20_000).lean(),
+    User.find({ role: 'ngo', isActive: true, verificationStatus: 'approved', location: { $exists: true }, ...countable() }).select('location ngo.dailyCapacity').lean(),
+    Donation.aggregate([{ $match: { createdAt: { $gte: new Date(Date.now() - days * DAY) }, status: { $ne: 'cancelled' }, ...countable() } }, { $group: { _id: hour, servings: { $sum: '$servings' } } }]),
   ]);
   const cells = new Map();
   const add = (coords, key, n) => {

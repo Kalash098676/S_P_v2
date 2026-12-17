@@ -1,3 +1,4 @@
+import { sameWorld } from '../../config/demo.js';
 import { Event, User } from '../../models/index.js';
 import { HOUR } from '../../utils/time.js';
 import { getSettings } from '../admin/settings.js';
@@ -13,7 +14,7 @@ export async function alertEvents(now) {
     const claimed = await Event.updateOne({ _id: e._id, status: 'scheduled' }, { status: 'alerted', alertSentAt: now });
     if (!claimed.modifiedCount) continue;
     const people = await User.aggregate([
-      { $geoNear: { near: e.location, distanceField: 'meters', maxDistance: maxMatchRadiusKm * 1000, spherical: true, query: { role: { $in: ['ngo', 'volunteer'] }, isActive: true, verificationStatus: 'approved' } } },
+      { $geoNear: { near: e.location, distanceField: 'meters', maxDistance: maxMatchRadiusKm * 1000, spherical: true, query: { role: { $in: ['ngo', 'volunteer'] }, isActive: true, verificationStatus: 'approved', ...sameWorld(e) } } },
       { $match: { $or: [{ role: 'ngo', ...(e.foodType !== 'veg' && { 'ngo.acceptsNonVeg': true }) }, { role: 'volunteer', 'volunteer.isAvailable': true }] } },
       { $limit: 60 },
       { $project: { meters: 1 } },

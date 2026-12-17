@@ -1,11 +1,12 @@
 import mongoose from 'mongoose';
-import { geoPoint, ref } from './shared.js';
+import { demo, geoPoint, ref } from './shared.js';
 
 export const ROLES = ['donor', 'ngo', 'volunteer', 'admin'];
 export const DONOR_TYPES = ['individual', 'restaurant', 'hotel', 'hostel', 'caterer', 'event_organiser'];
 export const VEHICLES = ['walk', 'bicycle', 'motorbike', 'car', 'van'];
 
 const schema = new mongoose.Schema({
+  demo,
   name: { type: String, required: true, trim: true },
   email: { type: String, required: true, unique: true, lowercase: true, trim: true },
   phone: String,

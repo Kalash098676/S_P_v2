@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
+import { countable } from '../../config/demo.js';
 import { Donation, Fridge, ImpactRecord, User } from '../../models/index.js';
 import { ACTIVE, BEFORE_PICKUP } from '../../models/Donation.js';
 import { validate } from '../../middleware/validate.js';
@@ -12,7 +13,7 @@ export const publicRouter = Router();
 
 const sum = async (match) => {
   const [r] = await ImpactRecord.aggregate([
-    { $match: match },
+    { $match: { ...match, ...countable() } },
     { $group: { _id: null, meals: { $sum: '$meals' }, kg: { $sum: '$kg' }, co2eKg: { $sum: '$co2eKg' } } },
   ]);
   return { meals: r?.meals ?? 0, kg: r?.kg ?? 0, co2eKg: r?.co2eKg ?? 0 };
@@ -22,9 +23,9 @@ publicRouter.get('/stats', async (_req, res) => {
   const [today, total, activeRescues, ngos, volunteers] = await Promise.all([
     sum({ createdAt: { $gte: istDayStart() } }),
     sum({}),
-    Donation.countDocuments({ status: { $in: ACTIVE } }),
-    User.countDocuments({ role: 'ngo', verificationStatus: 'approved', isActive: true }),
-    User.countDocuments({ role: 'volunteer', verificationStatus: 'approved', isActive: true }),
+    Donation.countDocuments({ status: { $in: ACTIVE }, ...countable() }),
+    User.countDocuments({ role: 'ngo', verificationStatus: 'approved', isActive: true, ...countable() }),
+    User.countDocuments({ role: 'volunteer', verificationStatus: 'approved', isActive: true, ...countable() }),
   ]);
   res.set('Cache-Control', 'public, max-age=30');
   res.json({ today, total, activeRescues, ngos, volunteers });
@@ -32,7 +33,7 @@ publicRouter.get('/stats', async (_req, res) => {
 
 /** Points for the 3D globe: rounded coordinates and status only. */
 publicRouter.get('/live-points', async (_req, res) => {
-  const list = await Donation.find({ status: { $in: ACTIVE } }).sort('-createdAt').limit(150).select('location status').lean();
+  const list = await Donation.find({ status: { $in: ACTIVE }, ...countable() }).sort('-createdAt').limit(150).select('location status').lean();
   res.set('Cache-Control', 'public, max-age=30');
   res.json({
     points: list.map((d) => {
@@ -54,9 +55,9 @@ const publicName = (u) => {
 /** Live Rescue Map. Rounded places, no ids, names of people or addresses. */
 publicRouter.get('/map', async (_req, res) => {
   const [donations, ngos, fridges, { urgentMinutes }] = await Promise.all([
-    Donation.find({ status: { $in: ACTIVE } }).sort('expiresAt').limit(300).select('location status servings foodType expiresAt').lean(),
-    User.find({ role: 'ngo', isActive: true, verificationStatus: 'approved', location: { $exists: true } }).limit(500).select('ngo.orgName city location').lean(),
-    Fridge.find({ isActive: true }).limit(500).select('name address location status').lean(),
+    Donation.find({ status: { $in: ACTIVE }, ...countable() }).sort('expiresAt').limit(300).select('location status servings foodType expiresAt').lean(),
+    User.find({ role: 'ngo', isActive: true, verificationStatus: 'approved', location: { $exists: true }, ...countable() }).limit(500).select('ngo.orgName city location').lean(),
+    Fridge.find({ isActive: true, ...countable() }).limit(500).select('name address location status').lean(),
     getSettings(),
   ]);
   const at = (p) => { const [lng, lat] = roundCoords(p.coordinates); return { lng, lat }; };
@@ -72,7 +73,7 @@ publicRouter.get('/map', async (_req, res) => {
 publicRouter.get('/leaderboard', validate({ query: z.object({ role: z.enum(['donor', 'ngo', 'volunteer']).default('donor') }) }), async (req, res) => {
   const { role } = req.valid.query;
   const rows = await ImpactRecord.aggregate([
-    { $match: { createdAt: { $gte: istMonthStart() }, [role]: { $ne: null } } },
+    { $match: { createdAt: { $gte: istMonthStart() }, [role]: { $ne: null }, ...countable() } },
     { $group: { _id: `$${role}`, meals: { $sum: '$meals' }, rescues: { $sum: 1 } } },
     { $sort: { meals: -1, _id: 1 } },
     { $limit: 10 },
@@ -86,7 +87,7 @@ publicRouter.get('/leaderboard', validate({ query: z.object({ role: z.enum(['don
 
 /** Anyone holding a certificate can check it here. */
 publicRouter.get('/certificates/:id', validate({ params: z.object({ id: z.string().trim().toUpperCase().max(40) }) }), async (req, res) => {
-  const r = await ImpactRecord.findOne({ certificateId: req.valid.params.id }).populate([{ path: 'donor', select: 'name donorType' }, { path: 'ngo', select: 'name ngo.orgName' }, { path: 'volunteer', select: 'name' }]).lean();
+  const r = await ImpactRecord.findOne({ certificateId: req.valid.params.id, ...countable() }).populate([{ path: 'donor', select: 'name donorType' }, { path: 'ngo', select: 'name ngo.orgName' }, { path: 'volunteer', select: 'name' }]).lean();
   if (!r) throw notFound('Certificate');
   res.json({ certificate: { id: r.certificateId, meals: r.meals, kg: r.kg, co2eKg: r.co2eKg, waterL: r.waterL, city: r.city, at: r.createdAt, donor: publicName(r.donor), ngo: publicName(r.ngo), volunteer: publicName(r.volunteer) } });
 });

@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import { geoPoint, ref } from './shared.js';
+import { demo, geoPoint, ref } from './shared.js';
 
 const { Schema, model } = mongoose;
 const { Mixed } = Schema.Types;
@@ -21,6 +21,7 @@ otp.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 export const OtpToken = model('OtpToken', otp);
 
 export const Verification = model('Verification', new Schema({
+  demo,
   user: ref('User', { required: true, unique: true }),
   documents: [{ _id: false, label: String, publicId: String, format: String, resourceType: String }],
   status: { type: String, enum: ['pending', 'approved', 'rejected', 'suspended'], default: 'pending' },
@@ -32,6 +33,7 @@ export const Verification = model('Verification', new Schema({
 }, ts));
 
 const offer = new Schema({
+  demo,
   donation: ref('Donation', { required: true }),
   recipient: ref('User', { required: true }),
   kind: { type: String, enum: ['ngo', 'volunteer'], required: true },
@@ -48,6 +50,7 @@ offer.index({ status: 1, expiresAt: 1 });
 export const Offer = model('Offer', offer);
 
 export const DeliveryTask = model('DeliveryTask', new Schema({
+  demo,
   donation: ref('Donation', { required: true }),
   volunteer: ref('User', { required: true, index: true }),
   ngo: ref('User'),
@@ -62,6 +65,7 @@ export const DeliveryTask = model('DeliveryTask', new Schema({
 }, ts));
 
 export const CustodyEvent = model('CustodyEvent', new Schema({
+  demo,
   donation: ref('Donation', { required: true, index: true }),
   step: { type: String, enum: ['pickup', 'delivery', 'completion'], required: true },
   actor: ref('User', { required: true }),
@@ -72,6 +76,7 @@ export const CustodyEvent = model('CustodyEvent', new Schema({
 }));
 
 const notification = new Schema({
+  demo,
   user: ref('User', { required: true }),
   type: { type: String, required: true },
   params: Mixed,
@@ -83,6 +88,7 @@ notification.index({ createdAt: 1 }, { expireAfterSeconds: 90 * 86400 });
 export const Notification = model('Notification', notification);
 
 const impact = new Schema({
+  demo,
   donation: ref('Donation', { required: true, unique: true }),
   donor: ref('User', { index: true }),
   ngo: ref('User', { index: true }),
@@ -98,6 +104,7 @@ impact.index({ createdAt: -1 });
 export const ImpactRecord = model('ImpactRecord', impact);
 
 const badge = new Schema({
+  demo,
   user: ref('User', { required: true }),
   badge: { type: String, required: true },
   awardedAt: { type: Date, default: Date.now },
@@ -106,6 +113,7 @@ badge.index({ user: 1, badge: 1 }, { unique: true });
 export const UserBadge = model('UserBadge', badge);
 
 const trust = new Schema({
+  demo,
   user: ref('User', { required: true }),
   reason: { type: String, required: true },
   delta: Number,
@@ -116,6 +124,7 @@ trust.index({ user: 1, createdAt: -1 });
 export const TrustEvent = model('TrustEvent', trust);
 
 const rating = new Schema({
+  demo,
   donation: ref('Donation', { required: true }),
   from: ref('User', { required: true }),
   to: ref('User', { required: true, index: true }),
@@ -126,6 +135,7 @@ rating.index({ donation: 1, from: 1, to: 1 }, { unique: true });
 export const Rating = model('Rating', rating);
 
 const event = new Schema({
+  demo,
   donor: ref('User', { required: true, index: true }),
   name: { type: String, required: true },
   type: { type: String, enum: ['wedding', 'function', 'corporate', 'festival', 'other'], required: true },
@@ -144,6 +154,7 @@ event.index({ status: 1, endsAt: 1 });
 export const Event = model('Event', event);
 
 const fridge = new Schema({
+  demo,
   name: { type: String, required: true },
   address: String,
   location: { type: geoPoint, required: true },
@@ -155,6 +166,7 @@ fridge.index({ location: '2dsphere' });
 export const Fridge = model('Fridge', fridge);
 
 export const Complaint = model('Complaint', new Schema({
+  demo,
   raisedBy: ref('User', { required: true, index: true }),
   against: ref('User'),
   donation: ref('Donation'),
@@ -166,6 +178,7 @@ export const Complaint = model('Complaint', new Schema({
 }, ts));
 
 const chat = new Schema({
+  demo,
   user: ref('User', { required: true, index: true }),
   role: { type: String, enum: ['user', 'assistant'] },
   text: String,

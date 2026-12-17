@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
+import { countable } from '../../config/demo.js';
 import { Fridge } from '../../models/index.js';
 import { authenticate, requireApproved, requireRole } from '../../middleware/auth.js';
 import { idParam, validate } from '../../middleware/validate.js';
@@ -23,7 +24,7 @@ export const fridgesRouter = Router();
 fridgesRouter.use(authenticate);
 fridgesRouter.get('/', async (req, res) => {
   const here = req.user.location?.coordinates;
-  const list = (await Fridge.find(req.user.role === 'admin' ? {} : { isActive: true }).limit(500).lean()).map((f) => view(f, here));
+  const list = (await Fridge.find(req.user.role === 'admin' ? {} : { isActive: true, ...countable() }).limit(500).lean()).map((f) => view(f, here));
   res.json({ fridges: list.sort((a, b) => (a.km ?? 0) - (b.km ?? 0)) });
 });
 fridgesRouter.get('/:id', validate({ params: idParam }), async (req, res) => {

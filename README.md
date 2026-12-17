@@ -142,6 +142,9 @@ Open http://localhost:5173. Every demo account uses the password `Demo@12345`:
 | `npm test` | Runs the API tests on a throwaway database |
 | `npm run admin:create` | Asks for an email and password, then creates the admin or resets the password |
 | `npm run seed:demo` | Deletes everything and adds demo data. Refuses a hosted database unless `ALLOW_DEMO_SEED=true` is set and its name contains "demo" |
+| `npm run seed:showcase` | Adds marked demo data next to the real data and deletes nothing. Asks for confirmation. See [Deployment](docs/DEPLOYMENT.md#showcase-demo-data-on-the-live-site) |
+| `npm run reset:showcase` | Replaces the showcase data with fresh dates |
+| `npm run unseed:showcase` | Removes the showcase data only |
 
 `npm test` and `npm run build` also work in `frontend`.
 

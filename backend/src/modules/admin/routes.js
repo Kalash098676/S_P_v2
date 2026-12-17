@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
+import { sameWorld } from '../../config/demo.js';
 import { AuditLog, Complaint, Donation, Offer, User, Verification } from '../../models/index.js';
 import { ROLES } from '../../models/User.js';
 import { authenticate, requireRole } from '../../middleware/auth.js';
@@ -97,7 +98,7 @@ adminRouter.get('/donations/:id/volunteers', validate({ params: idParam }), asyn
   if (!d) throw notFound('Donation');
   const { maxMatchRadiusKm } = await getSettings();
   const list = await User.aggregate([
-    { $geoNear: { near: d.location, distanceField: 'meters', maxDistance: maxMatchRadiusKm * 1000, spherical: true, query: { role: 'volunteer', isActive: true, verificationStatus: 'approved', 'volunteer.activeTask': null } } },
+    { $geoNear: { near: d.location, distanceField: 'meters', maxDistance: maxMatchRadiusKm * 1000, spherical: true, query: { role: 'volunteer', isActive: true, verificationStatus: 'approved', 'volunteer.activeTask': null, ...sameWorld(d) } } },
     { $limit: 20 },
   ]);
   res.json({ volunteers: list.map((u) => ({ id: String(u._id), name: u.name, km: Number((u.meters / 1000).toFixed(1)), available: u.volunteer.isAvailable, vehicle: u.volunteer.vehicle, trustScore: u.trustScore })) });
@@ -108,7 +109,7 @@ adminRouter.post('/donations/:id/reassign', validate({ params: idParam, body: z.
   const d = await Donation.findById(id);
   if (!d) throw notFound('Donation');
   if (!['accepted', 'volunteer_assigned'].includes(d.status)) throw conflict('Only a rescue waiting for pickup can be reassigned', 'TOO_LATE');
-  const volunteer = volunteerId && await User.findOne({ _id: volunteerId, role: 'volunteer', isActive: true });
+  const volunteer = volunteerId && await User.findOne({ _id: volunteerId, role: 'volunteer', isActive: true, ...sameWorld(d) });
   if (volunteerId && !volunteer) throw notFound('Volunteer');
   if (volunteer?.volunteer.activeTask) throw conflict('This volunteer already has an active pickup', 'ALREADY_BUSY');
   if (d.status === 'volunteer_assigned') await unassign(id, { by: req.user._id, reason: 'admin_reassigned', lookForNext: !volunteer });

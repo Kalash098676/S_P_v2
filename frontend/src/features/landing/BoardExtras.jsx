@@ -3,6 +3,7 @@ import { Bike, CalendarClock, CircleCheck, HeartHandshake, ShieldCheck, Utensils
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button.jsx';
+import { DemoBadge } from '@/components/layout/DemoBanner.jsx';
 import { Skeleton } from '@/components/ui/card.jsx';
 import { NumberTicker } from '@/components/motion/index.jsx';
 import { useSlow } from '@/hooks/useSlow.js';
@@ -63,7 +64,7 @@ export function BoardStats({ stats: { data: s, view, unreachable }, onRetry }) {
       {/* Both layers always take their space, so nothing moves when they swap. */}
       <div {...layer(view === 'first')}><FirstMonth unreachable={unreachable} onRetry={onRetry} /></div>
       <div {...layer(view !== 'first')}>
-        <h2 className="text-lg font-bold">{t('map.board.stats.title')}</h2>
+        <h2 className="flex flex-wrap items-center gap-2.5 text-lg font-bold">{t('map.board.stats.title')}<DemoBadge /></h2>
         <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-3">
           {items.map(([k, v]) => (
             <div key={k} className="flex flex-col-reverse justify-end">
