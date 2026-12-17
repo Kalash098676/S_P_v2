@@ -9,7 +9,8 @@ import { useDocumentTitle } from '@/components/layout/PageTitle.jsx';
 import { NumberTicker } from '@/components/motion/index.jsx';
 import { RescueRide } from '@/features/landing/RescueRide.jsx';
 import { api } from '@/lib/api.js';
-import { publicQuery } from '@/lib/publicQuery.js';
+import { useSlow } from '@/hooks/useSlow.js';
+import { publicQuery, publicRequest } from '@/lib/publicQuery.js';
 import { cn } from '@/lib/utils.js';
 
 const live = { ...publicQuery, refetchInterval: 60_000 };
@@ -79,34 +80,29 @@ function Stats({ query }) {
   const { t } = useTranslation();
   const s = query.data;
   const items = [['mealsToday', s?.today.meals], ['active', s?.activeRescues], ['total', s?.total.meals], ['co2', s?.total.co2eKg]];
-  const waiting = !s && (query.isPending || query.isFetching);
-  const empty = s?.total.meals === 0;
-  let body = null;
-  if (!s && !waiting) {
-    body = (
-      <div role="alert" className="flex flex-col items-center justify-center gap-4 text-center sm:flex-row">
-        <p className="text-muted">{t('common.offline')}</p><Button variant="secondary" onClick={() => query.refetch()}>{t('common.retry')}</Button>
-      </div>
-    );
-  } else if (!empty) {
-    body = (
-      <dl className="grid grid-cols-2 gap-y-6 lg:grid-cols-4">
-        {items.map(([k, v]) => (
-          <div key={k} className="flex flex-col-reverse justify-end pr-4">
-            <dt className="mt-1 text-sm text-muted">{t(`landing.stats.${k}`)}</dt>
-            <dd className="font-display text-4xl font-bold sm:text-5xl">{s ? <NumberTicker value={v} /> : <Skeleton className="h-10 w-24 sm:h-12" />}</dd>
-          </div>
-        ))}
-      </dl>
-    );
-  }
+  const slow = useSlow(!s, 4000);
+  // Numbers (or their placeholders) for the first seconds, promises when the
+  // server is slow, unreachable or has nothing to count yet.
+  const promises = s ? s.total.meals === 0 : slow || query.isError;
+  const layer = (shown) => ({
+    className: cn('transition-[opacity,visibility] duration-500 [grid-area:1/1]', !shown && 'invisible opacity-0'),
+    'aria-hidden': !shown || undefined,
+  });
   return (
     <section aria-label={t('landing.stats.label')} className="border-y border-line bg-surface">
-      {/* The promise band always takes its space, so nothing moves when the answer arrives. */}
-      <div className="container-page relative grid items-center py-10">
-        <Promises className={cn('[grid-area:1/1]', !empty && 'invisible')} aria-hidden={!empty || undefined} />
-        {body && <div className="[grid-area:1/1]">{body}</div>}
-        {waiting && query.failureCount > 0 && <p role="status" className="absolute right-5 bottom-1.5 text-xs text-muted md:right-8">{t('common.connecting')}</p>}
+      {/* Both layers always take their space, so nothing moves when they swap. */}
+      <div className="container-page grid items-center py-10">
+        <Promises {...layer(promises)} />
+        <div {...layer(!promises)}>
+          <dl className="grid grid-cols-2 gap-y-6 lg:grid-cols-4">
+            {items.map(([k, v]) => (
+              <div key={k} className="flex flex-col-reverse justify-end pr-4">
+                <dt className="mt-1 text-sm text-muted">{t(`landing.stats.${k}`)}</dt>
+                <dd className="font-display text-4xl font-bold sm:text-5xl">{s ? <NumberTicker value={v} /> : <Skeleton className="h-10 w-24 sm:h-12" />}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
       </div>
     </section>
   );
@@ -128,8 +124,8 @@ export default function Landing() {
   const { t } = useTranslation();
   useDocumentTitle(t('landing.docTitle'), true);
   const ready = useAfterPaint();
-  const stats = useQuery({ queryKey: ['public', 'stats'], queryFn: () => api.get('/public/stats'), ...live });
-  const points = useQuery({ queryKey: ['public', 'points'], queryFn: () => api.get('/public/live-points'), ...live });
+  const stats = useQuery({ queryKey: ['public', 'stats'], queryFn: () => api.get('/public/stats', publicRequest), ...live });
+  const points = useQuery({ queryKey: ['public', 'points'], queryFn: () => api.get('/public/live-points', publicRequest), ...live });
   const space = <div className="min-h-screen" />;
   return (
     <>

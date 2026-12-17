@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { motion } from 'framer-motion';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button.jsx';
 import { EmptyState } from '@/components/ui/empty.jsx';
@@ -10,7 +10,8 @@ import { Tabs } from '@/components/ui/tabs.jsx';
 import { PageTitle } from '@/components/layout/PageTitle.jsx';
 import { ease, NumberTicker, stagger, staggerItem } from '@/components/motion/index.jsx';
 import { api } from '@/lib/api.js';
-import { publicQuery } from '@/lib/publicQuery.js';
+import { useSlow } from '@/hooks/useSlow.js';
+import { publicQuery, publicRequest } from '@/lib/publicQuery.js';
 import { cn, formatNumber } from '@/lib/utils.js';
 
 const CTA = { donor: 'donate', ngo: 'ngo', volunteer: 'volunteer' };
@@ -19,12 +20,22 @@ const HEIGHT = { 1: 'h-40 sm:h-48', 2: 'h-30 sm:h-36', 3: 'h-24 sm:h-28' };
 export default function Leaderboard() {
   const { t, i18n } = useTranslation();
   const [role, setRole] = useState('donor');
-  const q = useQuery({ queryKey: ['leaderboard', role], queryFn: () => api.get(`/public/leaderboard?role=${role}`), ...publicQuery });
+  const qc = useQueryClient();
+  const q = useQuery({ queryKey: ['leaderboard', role], queryFn: () => api.get(`/public/leaderboard?role=${role}`, publicRequest), ...publicQuery });
+  const unreachable = q.isError && !(q.error.status >= 400);
+  const slow = useSlow(q.data === undefined, 8000) || unreachable;
+  // Cancel first: a try that is waiting for its turn would swallow the new one.
+  const retry = () => qc.cancelQueries({ queryKey: ['leaderboard', role] }).then(() => q.refetch());
   return (
     <div className="container-page max-w-3xl pt-10">
       <PageTitle title={t('map.board.title')}>{t('map.board.text')}</PageTitle>
       <div className="mt-5"><Tabs label={t('map.board.title')} value={role} onChange={setRole} tabs={['donor', 'ngo', 'volunteer'].map((r) => [r, t(`map.board.${r}`)])}>
-        <QueryState query={q}>
+        {slow && q.data === undefined && (!q.isError || unreachable) ? (
+          <EmptyState title={t('map.board.empty')} action={<Button variant="secondary" onClick={retry}>{t('common.retry')}</Button>}>
+            {t('map.board.emptyText')}
+            <span role="status" className="mt-2 block text-sm">{t(q.isFetching ? 'common.stillConnecting' : 'common.offline')}</span>
+          </EmptyState>
+        ) : <QueryState query={q}>
           {({ rows }) => {
             if (!rows.length) return <EmptyState title={t('map.board.empty')} action={<Button asChild variant="accent"><Link to={`/register?role=${role}`}>{t(`landing.hero.${CTA[role]}`)}</Link></Button>}>{t('map.board.emptyText')}</EmptyState>;
             const podium = rows.length >= 3 ? [2, 1, 3] : [];
@@ -54,7 +65,7 @@ export default function Leaderboard() {
               </div>
             );
           }}
-        </QueryState>
+        </QueryState>}
       </Tabs></div>
     </div>
   );

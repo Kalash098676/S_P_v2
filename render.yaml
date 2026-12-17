@@ -40,3 +40,9 @@ services:
         sync: false
       - key: GEMINI_API_KEY
         sync: false
+      # Optional. Together they allow this project's Vercel preview URLs
+      # (project s-p-v2, scope kalash-tyagi-s-projects), and no others.
+      - key: VERCEL_PROJECT
+        sync: false
+      - key: VERCEL_SCOPE
+        sync: false

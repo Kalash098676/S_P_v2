@@ -32,6 +32,9 @@ export async function request(path, { method = 'GET', body, signal, raw = false,
     });
   } catch (err) {
     if (signal?.aborted) throw err;
+    if (import.meta.env.DEV && err instanceof TypeError) {
+      console.warn(`[api] ${method} ${path} got no answer. The API may be blocking this origin (CORS): add it to CLIENT_URL on the server.`, { origin: window.location.origin, API_URL });
+    }
     throw new ApiError({ code: 'NETWORK', message: 'Cannot reach the server, try again in a minute' });
   }
   if (raw && res.ok) return res;

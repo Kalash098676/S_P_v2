@@ -9,6 +9,11 @@ import './styles/index.css';
 import App from './App.jsx';
 import { AuthProvider } from './features/auth/AuthContext.jsx';
 import { ErrorBoundary } from './components/ui/states.jsx';
+import { API_URL } from './lib/config.js';
+
+// The free API server sleeps. Wake it now, before any page asks for data.
+// no-cors: the answer is not needed, and this way it never logs an error.
+fetch(`${API_URL}/api/health`, { mode: 'no-cors', credentials: 'omit' }).catch(() => {});
 
 // After a new deploy, an open tab may ask for files that no longer exist.
 window.addEventListener('vite:preloadError', (e) => {
